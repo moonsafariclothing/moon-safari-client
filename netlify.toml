@@ -4,7 +4,7 @@
 
 [[redirects]]
   from   = "/api/*"
-  to     = "https://moon-safari-server.up.railway.app/api/:splat"
+  to     = "https://moon-safari-server-production.up.railway.app/api/:splat"
   status = 200
   force  = true
 
