@@ -2,8 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { loadImage } from './photoSpin.js';
-import { buildCap } from './capModel.js';
-import { productDesign } from './designs.js';
 
 const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -49,13 +47,7 @@ export default function Rack3D({ products, onFront, onOpen, command }) {
         const m = new THREE.Mesh(new THREE.PlaneGeometry(h * img.width / img.height, h), new THREE.MeshBasicMaterial({ map: t, alphaTest: 0.08, toneMapped: false }));
         m.renderOrder = 1; m.userData.slug = p.slug; return m;
       };
-      const d = productDesign(p);
-      if (d) buildCap(d, { size: 1536, dark: true }).then((cap) => {
-        // The Outlaw: jockey 3D real que gira sobre su gancho
-        cap.scale.setScalar(0.62); cap.position.set(0, 0, 0); cap.traverse((o) => { o.userData.slug = p.slug; }); spin.add(cap);
-        holders[i].cap3d = cap; caps.push(cap); holders[i].ok = true; if (holders.filter((o) => o.ok).length === n) setReady(true);
-      });
-      else loadImage(p.cutout).then((img) => {
+      loadImage(p.cutout).then((img) => {
         if (img) { const m = mk(img, 1.25); spin.add(m); holders[i].plane = m; caps.push(m); }
         holders[i].ok = true; if (holders.filter((o) => o.ok).length === n) setReady(true);
       });
@@ -79,8 +71,6 @@ export default function Rack3D({ products, onFront, onOpen, command }) {
       holders.forEach((o, i) => {
         // cada jockey gira 360Â° lentamente sobre su gancho y se mece un poco
         o.h.rotation.z = Math.sin(t * 1.1 + i * 1.7) * 0.03;
-        if (o.cap3d) { o.spin.rotation.set(0, reduced() ? Math.PI : t * 0.45 + i + Math.PI, 0); return; }
-        // las fotos de los demÃ¡s modelos siempre miran a la cÃ¡mara
         world.updateMatrixWorld(); o.h.getWorldQuaternion(qTmp); o.spin.quaternion.copy(qTmp).invert().multiply(camera.quaternion);
       });
       const f = ((Math.round(-s.rot / s.step) % n) + n) % n;
