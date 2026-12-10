@@ -38,7 +38,7 @@ const Cap3D = forwardRef(function Cap3D({ design, autoRotate = true, dark = fals
     const pivot = new THREE.Group(); scene.add(pivot);
 
     const s = st.current = {
-      pivot, cap: null, yaw: -0.6, pitch: 0.12, tYaw: -0.6, tPitch: 0.12, vYaw: 0, vPitch: 0, dist: 5.3, tDist: 5.3, base: 5.3,
+      pivot, cap: null, yaw: Math.PI - 0.6, pitch: 0.12, tYaw: Math.PI - 0.6, tPitch: 0.12, vYaw: 0, vPitch: 0, dist: 5.3, tDist: 5.3, base: 5.3,
       drag: false, last: null, pts: new Map(), pinch: 0, d0: 6, idle: 0, hover: false, hYaw: null, visible: true, auto: autoRotate, built: 0, zoomed: false,
     };
     const fit = () => {
@@ -77,7 +77,7 @@ const Cap3D = forwardRef(function Cap3D({ design, autoRotate = true, dark = fals
     const hover = (e) => {
       const r = dom.getBoundingClientRect(); const fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
       if (fx < 0 || fx > 1 || fy < 0 || fy > 1 || s.zoomed) return;
-      if (s.hYaw == null) s.hYaw = Math.round(s.yaw / TAU) * TAU;   // mouse al centro = frente
+      if (s.hYaw == null) s.hYaw = Math.round(s.yaw / TAU) * TAU + Math.PI;   // mouse al centro = frente
       s.hover = true; s.goto = false; s.idle = 0;
       s.tYaw = s.hYaw + (fx - 0.5) * TAU;             // de borde a borde: una vuelta completa
       s.tPitch = (0.58 - fy) * 3.0;                   // arriba: lo ves por encima; abajo: por debajo

@@ -79,7 +79,7 @@ export default function Rack3D({ products, onFront, onOpen, command }) {
       holders.forEach((o, i) => {
         // cada jockey gira 360Â° lentamente sobre su gancho y se mece un poco
         o.h.rotation.z = Math.sin(t * 1.1 + i * 1.7) * 0.03;
-        if (o.cap3d) { o.spin.rotation.set(0, reduced() ? 0 : t * 0.45 + i, 0); return; }
+        if (o.cap3d) { o.spin.rotation.set(0, reduced() ? Math.PI : t * 0.45 + i + Math.PI, 0); return; }
         // las fotos de los demÃ¡s modelos siempre miran a la cÃ¡mara
         world.updateMatrixWorld(); o.h.getWorldQuaternion(qTmp); o.spin.quaternion.copy(qTmp).invert().multiply(camera.quaternion);
       });
