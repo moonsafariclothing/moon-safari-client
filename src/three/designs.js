@@ -12,11 +12,10 @@ export const PRODUCT_3D = {
   'the-wanderer': { color: '#5d5a3c', motif: 'trebol' },
 };
 
-// Solo The Outlaw tiene sus 4 vistas fotografiadas: es el único con giro 360° de fotos reales.
+// Todos los productos del catálogo muestran el visor 3D con el modelo GLB.
 export function productDesign(p) {
   const m = p?.model3d || PRODUCT_3D[p?.slug];
-  if (!m || m.motif !== 'bandana') return null;
-  return { color: m.color, visor: m.color, emb: { src: `/img/emb/${m.motif}.webp`, kind: 'patch' }, thread: null, initials: '', original: m.motif === 'bandana' };
+  return m ?? null;
 }
 
 export function customDesign(d) {

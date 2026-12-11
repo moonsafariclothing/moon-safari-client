@@ -111,11 +111,11 @@ export default function Home() {
         <img className="hero-img" src="/img/hero.webp" alt="Moon Safari: animales salvajes bajo la luna llena" fetchpriority="high" />
         <div className="hero-copy">
           <Reveal>
-            <h1 className="display">Stay Wild.<br />Love Deeply.</h1>
-            <p className="lead">Jockeys con bordado en relieve y terminación tipo gamuza.<br />Diseños con carácter para quienes no pasan desapercibidos.</p>
+            <h1 className="display">Follow Your<br />Own Path.</h1>
+            <p className="lead">No naciste para encajar.<br />Naciste para ser tú.</p>
+            <p style={{ color: '#f5f5f7', marginBottom: 32 }}>Diseños exclusivos. Personalidades únicas.</p>
             <div className="cta-row">
-              <Link className="btn btn-light btn-lg" to="/tienda">Comprar ahora</Link>
-              <a className="link" href="#coleccion" style={{ color: '#f5f5f7' }}>Ver la colección</a>
+              <Link className="btn btn-light btn-lg" to="/tienda">Descubre la colección</Link>
             </div>
           </Reveal>
         </div>
@@ -146,7 +146,7 @@ export default function Home() {
         <section className="tile light">
           <Reveal>
             <h2 className="h2">Toda la colección.</h2>
-            <p className="lead">{products.length} conejos, {products.length} personalidades.</p>
+            <p className="lead">Cada jockey cuenta una historia. ¿Cuál es la tuya?</p>
             <div className="cta-row"><Link className="link" to="/tienda">Ver todos</Link></div>
           </Reveal>
           <div className="tile-media"><Link to="/tienda"><img src="/img/romantic-4.webp" alt="Moon Safari en uso" loading="lazy" /></Link></div>
@@ -163,16 +163,20 @@ export default function Home() {
 
       <section className="wrap benefits">
         <Reveal className="benefit"><Truck /><h3>Despacho a todo Chile</h3><p>{free ? `Envío gratis sobre ${clp(free)}.` : 'Courier a domicilio.'}</p></Reveal>
-        <Reveal className="benefit" delay={80}><Shield /><h3>Pago 100% seguro</h3><p>Webpay, Mercado Pago, Flow o transferencia.</p></Reveal>
+        <Reveal className="benefit" delay={80}><Shield /><h3>Pago 100% seguro</h3><p>Flow o transferencia bancaria.</p></Reveal>
         <Reveal className="benefit" delay={160}><Needle /><h3>Bordado premium</h3><p>Alta densidad, con relieve y detalle a mano alzada.</p></Reveal>
         <Reveal className="benefit" delay={240}><Gift /><h3>{config?.promo?.enabled ? `${config.promo.percent}% llevando ${config.promo.minQty}` : 'El regalo perfecto'}</h3><p>{config?.promo?.enabled ? 'Arma tu dúo o regala uno.' : 'Sorprende a quien quieres.'}</p></Reveal>
       </section>
 
       <section className="manifesto">
         <Reveal>
-          <span className="brand-word">Moon Safari</span>
-          <p className="big">Cada conejo cuenta una historia. <span>Rebeldía, misterio, pasión, libertad.</span> ¿Cuál es la tuya?</p>
-          <div className="cta-row"><Link className="btn btn-light btn-lg" to="/tienda">Encuentra tu jockey</Link></div>
+          <span className="brand-word">OUR SPIRIT</span>
+          <p className="big">Moon Safari nace de la libertad de ser diferente. <span>La luna representa el misterio, la transformación y aquello que todavía nos queda por descubrir. Safari es la aventura, la libertad y el instinto de explorar nuevos caminos.</span></p>
+          <p className="lead" style={{ marginTop: 24 }}>Nuestros animales reflejan distintas personalidades, emociones y formas de vivir. Cada uno tiene una historia. Cada uno representa una manera diferente de ver el mundo.</p>
+          <p className="lead">Creamos diseños para personas que no necesitan encajar, que valoran la autenticidad y que encuentran en los pequeños detalles una forma de expresar quiénes son.</p>
+          <p style={{ marginTop: 24, opacity: 0.7, fontStyle: 'italic' }}>Somos elegancia, instinto y libertad.</p>
+          <p style={{ opacity: 0.7, fontStyle: 'italic' }}>Trust your instincts · Embrace the unknown · Follow your own path.</p>
+          <div className="cta-row" style={{ marginTop: 40 }}><Link className="btn btn-light btn-lg" to="/tienda">Encuentra tu jockey</Link></div>
         </Reveal>
       </section>
 

@@ -145,7 +145,7 @@ function Footer() {
         </div>
         <div className="footer-bottom">
           <span>Copyright © {new Date().getFullYear()} Moon Safari. Todos los derechos reservados.</span>
-          <span>Pago seguro: Webpay · Mercado Pago · Flow · Transferencia</span>
+          <span>Pago seguro: Flow · Transferencia bancaria</span>
         </div>
         <a className="made-by" href="https://rids.cl" target="_blank" rel="noopener" aria-label="Sitio creado por RIDS, soluciones tecnológicas e informáticas (abre rids.cl)">
           <span>Sitio creado por</span>
