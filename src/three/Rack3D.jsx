@@ -1,11 +1,68 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { loadImage } from './photoSpin.js';
+import { productDesign } from './designs.js';
 
 const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-/** Perchero 3D: aro dorado que gira; cada jockey es su foto real (The Outlaw gira con sus 4 fotos). */
+// Jockey 3D base (mismo modelo de Blender que el carrusel): gamuza neutra que se tiñe por producto,
+// parche genérico donde va el bordado de cada modelo y origen en el centro del botón (de ahí cuelga).
+const BASE_URL = '/models/gorra_base.glb';
+let baseP = null;
+const loadBase = () => (baseP ||= new GLTFLoader().loadAsync(BASE_URL).then((g) => g.scene).catch(() => null));
+
+const S = 6.6;                      // escala del jockey (metros reales -> unidades de la escena)
+const TILT = THREE.MathUtils.degToRad(-14);   // cuelga inclinado, mostrando el bordado
+const RING_Y = 1.55;                // altura del aro
+const BTN_Y = 0.92;                 // centro del botón (punta del gancho)
+const PATCH_ASPECT = 0.080 / 0.100; // ancho/alto del parche en el modelo
+
+const embCache = new Map();
+function embTexture(motif) {
+  if (!embCache.has(motif)) {
+    const t = new THREE.TextureLoader().load(`/img/emb/${motif}.webp`, (tx) => {
+      const ia = tx.image.width / tx.image.height; const f = ia / PATCH_ASPECT;   // fracción del ancho que ocupa el bordado
+      tx.repeat.set(1 / f, 1); tx.offset.set(-(1 - f) / (2 * f), 0); tx.needsUpdate = true;
+    });
+    t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 4;
+    t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+    embCache.set(motif, t);
+  }
+  return embCache.get(motif);
+}
+
+// Materiales por producto: gamuza y pespunte teñidos con el color real; parche con su bordado.
+function dressCap(cap, design) {
+  const own = [];
+  const col = new THREE.Color(design.color);
+  const thread = col.clone().multiplyScalar(1.7).addScalar(0.015);
+  const memo = new Map();
+  cap.traverse((o) => {
+    if (!o.isMesh) return;
+    const src = o.material; const name = src.name || '';
+    if (name === 'Sticker') { o.visible = false; return; }   // sin sticker en la visera
+    if (!memo.has(src)) {
+      let m = src;
+      if (name.startsWith('Gamuza')) {
+        m = src.clone(); m.color = col.clone().multiplyScalar(0.72);
+        if ('sheenColor' in m) m.sheenColor = col.clone().multiplyScalar(1.2).addScalar(0.06);
+      } else if (name.startsWith('Pespunte')) {
+        m = src.clone(); m.color = thread.clone();
+      } else if (name === 'Parche') {
+        m = new THREE.MeshStandardMaterial({ map: embTexture(design.motif), alphaTest: 0.5, roughness: 0.72, side: THREE.FrontSide });
+        m.polygonOffset = true; m.polygonOffsetFactor = -2;
+      }
+      if (m !== src) own.push(m);
+      memo.set(src, m);
+    }
+    o.material = memo.get(src);
+  });
+  return own;
+}
+
+/** Perchero 3D: aro dorado que gira; cada jockey es el modelo 3D en su color, colgado de una pinza en el botón. */
 export default function Rack3D({ products, onFront, onOpen, command }) {
   const host = useRef(null);
   const st = useRef(null);
@@ -15,13 +72,14 @@ export default function Rack3D({ products, onFront, onOpen, command }) {
 
   useEffect(() => {
     const el = host.current; if (!el || !n) return;
-    let renderer;
+    let renderer, alive = true;
     try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch { return; }
     renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-    renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1.05;
+    renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1.0;
     el.appendChild(renderer.domElement);
     const scene = new THREE.Scene();
-    const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.5;
+    const pm = new THREE.PMREMGenerator(renderer); const envTex = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = envTex; scene.environmentIntensity = 0.5;
     const key = new THREE.DirectionalLight('#fff', 2.2); key.position.set(3, 5, 6); scene.add(key);
     const warm = new THREE.DirectionalLight('#e9cf96', 1.2); warm.position.set(-4, 3, -4); scene.add(warm);
     scene.add(new THREE.HemisphereLight('#fff', '#222', 0.35));
@@ -29,27 +87,53 @@ export default function Rack3D({ products, onFront, onOpen, command }) {
     const R = 3.5;
     const world = new THREE.Group(); scene.add(world);
     const gold = new THREE.MeshStandardMaterial({ color: '#c8a865', metalness: 1, roughness: 0.28 });
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(R, 0.035, 16, 200), gold); ring.rotation.x = Math.PI / 2; ring.position.y = 1.55; world.add(ring);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(R, 0.035, 16, 200), gold); ring.rotation.x = Math.PI / 2; ring.position.y = RING_Y; world.add(ring);
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 4.35, 24), gold); pole.position.y = -0.625; scene.add(pole);
-    for (let k = 0; k < 2; k++) { const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, R, 12), gold); sp.rotation.z = Math.PI / 2; sp.rotation.y = (k * Math.PI) / 2; sp.position.y = 1.55; world.add(sp); }
+    for (let k = 0; k < 2; k++) { const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 2 * R, 12), gold); sp.rotation.z = Math.PI / 2; sp.rotation.y = (k * Math.PI) / 2; sp.position.y = RING_Y; world.add(sp); }
     const base = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.0, 0.08, 64), new THREE.MeshStandardMaterial({ color: '#141414', roughness: 0.6, metalness: 0.3 })); base.position.y = -2.8; scene.add(base);
 
-    const holders = []; const caps = []; const qTmp = new THREE.Quaternion();
+    // geometría del gancho, compartida por todos
+    const btnTop = BTN_Y + 0.0040 * S;
+    const rodGeo = new THREE.CylinderGeometry(0.018, 0.018, RING_Y - btnTop, 10);
+    const clipGeo = new THREE.TorusGeometry(0.0118, 0.0021, 10, 40);     // en unidades del jockey (se escala con él)
+    const capGeo = new THREE.SphereGeometry(0.0042, 20, 10);
+    const owned = [];
+
+    const holders = []; const caps = [];
     items.forEach((p, i) => {
-      const h = new THREE.Group(); const a = (i / n) * Math.PI * 2;
-      h.position.set(Math.sin(a) * R, 0, Math.cos(a) * R); world.add(h);
-      const hook = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.020, 0.60, 8), gold); hook.position.set(0, 1.215, 0); h.add(hook);
-      const hk = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.020, 8, 24), gold); hk.position.set(0, 0.90, 0); h.add(hk);
-      const spin = new THREE.Group(); spin.position.y = 0.26; h.add(spin);
-      holders.push({ h, spin, a, p });
-      const mk = (img, h) => {
-        const t = new THREE.Texture(img); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true;
-        const m = new THREE.Mesh(new THREE.PlaneGeometry(h * img.width / img.height, h), new THREE.MeshBasicMaterial({ map: t, alphaTest: 0.08, toneMapped: false }));
-        m.renderOrder = 1; m.userData.slug = p.slug; return m;
-      };
-      loadImage(p.cutout).then((img) => {
-        if (img) { const m = mk(img, 1.25); spin.add(m); holders[i].plane = m; caps.push(m); }
-        holders[i].ok = true; if (holders.filter((o) => o.ok).length === n) setReady(true);
+      const a = (i / n) * Math.PI * 2;
+      const h = new THREE.Group(); h.position.set(Math.sin(a) * R, 0, Math.cos(a) * R); h.rotation.y = a; world.add(h);
+      const rod = new THREE.Mesh(rodGeo, gold); rod.position.y = (RING_Y + btnTop) / 2; h.add(rod);
+      const pivot = new THREE.Group(); pivot.position.y = BTN_Y; h.add(pivot);            // punto de giro = botón
+      holders.push({ h, pivot, a, p });
+    });
+
+    const done = (i) => { holders[i].ok = true; if (alive && holders.every((o) => o.ok)) setReady(true); };
+    const photoFallback = (i) => {           // si el modelo 3D no carga, usa la foto recortada como antes
+      const o = holders[i];
+      loadImage(o.p.cutout).then((img) => {
+        if (img && alive) {
+          const t = new THREE.Texture(img); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true;
+          const H = 1.25; const m = new THREE.Mesh(new THREE.PlaneGeometry(H * img.width / img.height, H), new THREE.MeshBasicMaterial({ map: t, alphaTest: 0.08, toneMapped: false }));
+          m.position.y = -H / 2 + 0.05; m.userData.slug = o.p.slug; m.userData.dispose = () => { m.geometry.dispose(); t.dispose(); m.material.dispose(); };
+          o.pivot.add(m); caps.push(m);
+        }
+        done(i);
+      });
+    };
+
+    loadBase().then((baseScene) => {
+      if (!alive) return;
+      holders.forEach((o, i) => {
+        const design = productDesign(o.p);
+        if (!baseScene || !design) return photoFallback(i);
+        const cap = new THREE.Group(); cap.scale.setScalar(S); cap.rotation.x = TILT; cap.userData.slug = o.p.slug;
+        const model = baseScene.clone(true); cap.add(model);
+        owned.push(...dressCap(model, design));
+        const clip = new THREE.Mesh(clipGeo, gold); clip.rotation.x = Math.PI / 2; clip.position.y = -0.0012; cap.add(clip);
+        const top = new THREE.Mesh(capGeo, gold); top.scale.set(1, 0.6, 1); top.position.y = 0.0046; cap.add(top);
+        o.pivot.add(cap); caps.push(cap);
+        done(i);
       });
     });
 
@@ -69,9 +153,9 @@ export default function Rack3D({ products, onFront, onOpen, command }) {
       world.rotation.y = s.rot;
       const t = now / 1000;
       holders.forEach((o, i) => {
-        // cada jockey gira 360Â° lentamente sobre su gancho y se mece un poco
-        o.h.rotation.z = Math.sin(t * 1.1 + i * 1.7) * 0.03;
-        world.updateMatrixWorld(); o.h.getWorldQuaternion(qTmp); o.spin.quaternion.copy(qTmp).invert().multiply(camera.quaternion);
+        // cada jockey se mece suavemente colgado de su pinza
+        o.pivot.rotation.z = Math.sin(t * 1.1 + i * 1.7) * 0.035;
+        o.pivot.rotation.x = Math.sin(t * 0.8 + i * 2.3) * 0.025;
       });
       const f = ((Math.round(-s.rot / s.step) % n) + n) % n;
       if (f !== s.front) { s.front = f; onFront?.(items[f]); }
@@ -94,7 +178,12 @@ export default function Rack3D({ products, onFront, onOpen, command }) {
     };
     dom.addEventListener('pointerdown', down); dom.addEventListener('pointermove', move); dom.addEventListener('pointerup', up); dom.addEventListener('pointercancel', () => { s.drag = false; });
     dom.addEventListener('mouseenter', () => { s.hover = true; }); dom.addEventListener('mouseleave', () => { s.hover = false; });
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); caps.forEach((c) => { if (c.userData.dispose) c.userData.dispose(); else { c.geometry.dispose(); c.material.map?.dispose(); c.material.dispose(); } }); pm.dispose(); renderer.dispose(); dom.remove(); };
+    return () => {
+      alive = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
+      caps.forEach((c) => c.userData.dispose?.());
+      owned.forEach((m) => m.dispose());
+      rodGeo.dispose(); clipGeo.dispose(); capGeo.dispose(); envTex.dispose(); pm.dispose(); renderer.dispose(); dom.remove();
+    };
   }, [n]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { const s = st.current; if (!s || !command) return; s.target -= command.dir * s.step; s.idle = 0; }, [command]);
