@@ -1,0 +1,4 @@
+# Netlify: solo se ejecutan los scripts del propio sitio.
+# Esto impide que Netlify inyecte su insignia "Powered by Netlify".
+/*
+  Content-Security-Policy: script-src 'self';
