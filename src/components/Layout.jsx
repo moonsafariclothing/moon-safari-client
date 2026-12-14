@@ -1,13 +1,29 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useShop } from '../context/ShopContext.jsx';
 import { clp, storage } from '../lib/api.js';
 import { Bag, Close, Menu, WhatsApp } from './Icons.jsx';
 import DesignAgent from './DesignAgent.jsx';
 import { FreeShippingBar, PromoHint, Thumb } from './UI.jsx';
 
+function LangToggle() {
+  const { i18n } = useTranslation();
+  const isEn = i18n.language?.startsWith('en');
+  return (
+    <button
+      className="icon-btn lang-btn"
+      onClick={() => i18n.changeLanguage(isEn ? 'es' : 'en')}
+      aria-label={isEn ? 'Cambiar a español' : 'Switch to English'}
+    >
+      {isEn ? 'ES' : 'EN'}
+    </button>
+  );
+}
+
 function Nav() {
   const { count, setDrawer, bump } = useShop();
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const loc = useLocation();
   useEffect(() => setOpen(false), [loc.pathname]);
@@ -15,31 +31,33 @@ function Nav() {
     <>
       <header className="nav">
         <div className="wrap nav-in">
-          <button className="icon-btn menu-btn" aria-label="Menú" onClick={() => setOpen((o) => !o)}>{open ? <Close /> : <Menu />}</button>
+          <button className="icon-btn menu-btn" aria-label={t('nav.menu')} onClick={() => setOpen((o) => !o)}>{open ? <Close /> : <Menu />}</button>
           <Link to="/" className="nav-logo" aria-label="Moon Safari, inicio">MOON SAFARI</Link>
           <nav className="nav-links" aria-label="Principal">
-            <NavLink to="/tienda" end>Tienda</NavLink>
+            <NavLink to="/tienda" end>{t('nav.store')}</NavLink>
             <NavLink to="/jockey/the-romantic">The Romantic</NavLink>
-            <NavLink to="/jockey/the-outlaw">The Outlaw</NavLink>
-            <button className="nav-create" onClick={() => window.dispatchEvent(new Event('ms:designer'))}>Crea el tuyo</button>
-            <NavLink to="/seguimiento">Seguimiento</NavLink>
-            <NavLink to="/terminos">Envíos y cambios</NavLink>
+            <NavLink to="/jockey/the-outlaw">The Street</NavLink>
+            <button className="nav-create" onClick={() => window.dispatchEvent(new Event('ms:designer'))}>{t('nav.createYours')}</button>
+            <NavLink to="/seguimiento">{t('nav.trackOrder')}</NavLink>
+            <NavLink to="/terminos">{t('nav.shipping')}</NavLink>
           </nav>
           <div className="nav-actions">
-            <button className="icon-btn" aria-label={`Bolsa, ${count} productos`} onClick={() => setDrawer(true)}>
+            <LangToggle />
+            <button className="icon-btn" aria-label={t('nav.bagLabel', { count })} onClick={() => setDrawer(true)}>
               <Bag />{count > 0 && <span key={bump} className="badge pop">{count}</span>}
             </button>
           </div>
         </div>
       </header>
       {open && (
-        <nav className="mobile-menu" aria-label="Menú móvil">
-          <Link to="/tienda">Tienda</Link>
+        <nav className="mobile-menu" aria-label={t('nav.menu')}>
+          <Link to="/tienda">{t('nav.store')}</Link>
           <Link to="/jockey/the-romantic">The Romantic</Link>
-          <Link to="/jockey/the-outlaw">The Outlaw</Link>
-          <button className="mobile-create" onClick={() => window.dispatchEvent(new Event('ms:designer'))}>Crea el tuyo</button>
-          <Link to="/seguimiento">Seguimiento</Link>
-          <Link to="/terminos">Envíos y cambios</Link>
+          <Link to="/jockey/the-outlaw">The Street</Link>
+          <button className="mobile-create" onClick={() => window.dispatchEvent(new Event('ms:designer'))}>{t('nav.createYours')}</button>
+          <Link to="/seguimiento">{t('nav.trackOrder')}</Link>
+          <Link to="/terminos">{t('nav.shipping')}</Link>
+          <LangToggle />
         </nav>
       )}
     </>
@@ -48,6 +66,7 @@ function Nav() {
 
 function CartDrawer() {
   const { drawer, setDrawer, lines, setQty, subtotal, discount, merchandise, products, add } = useShop();
+  const { t } = useTranslation();
   const nav = useNavigate();
   useEffect(() => {
     if (!drawer) return;
@@ -63,16 +82,16 @@ function CartDrawer() {
   return (
     <>
       <div className="scrim" onClick={() => setDrawer(false)} />
-      <aside className="drawer" role="dialog" aria-modal="true" aria-label="Tu bolsa">
+      <aside className="drawer" role="dialog" aria-modal="true" aria-label={t('cart.title')}>
         <div className="drawer-head">
-          <h2 className="h3">Tu bolsa</h2>
-          <button className="icon-btn" aria-label="Cerrar" onClick={() => setDrawer(false)}><Close /></button>
+          <h2 className="h3">{t('cart.title')}</h2>
+          <button className="icon-btn" aria-label={t('cart.close')} onClick={() => setDrawer(false)}><Close /></button>
         </div>
         <div className="drawer-body">
           {lines.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '60px 0' }}>
-              <p className="lead">Tu bolsa está vacía.</p>
-              <button className="btn btn-dark" style={{ marginTop: 20 }} onClick={() => go('/tienda')}>Ver la colección</button>
+              <p className="lead">{t('cart.empty')}</p>
+              <button className="btn btn-dark" style={{ marginTop: 20 }} onClick={() => go('/tienda')}>{t('cart.viewCollection')}</button>
             </div>
           ) : (
             <>
@@ -83,26 +102,26 @@ function CartDrawer() {
                   <div>
                     <div className="line-name">{l.name}</div>
                     <div className="small muted">{l.color}</div>
-                    <div className="qty" aria-label="Cantidad">
-                      <button onClick={() => setQty(l.id, l.qty - 1)} aria-label="Quitar uno">−</button>
+                    <div className="qty" aria-label={t('bag.removeOne')}>
+                      <button onClick={() => setQty(l.id, l.qty - 1)} aria-label={t('cart.removeOne')}>−</button>
                       <span>{l.qty}</span>
-                      <button onClick={() => setQty(l.id, l.qty + 1)} aria-label="Agregar uno">+</button>
+                      <button onClick={() => setQty(l.id, l.qty + 1)} aria-label={t('cart.addOne')}>+</button>
                     </div>
                   </div>
                   <div style={{ textAlign: 'right' }}>
                     <b>{clp(l.price * l.qty)}</b>
-                    <button className="remove" onClick={() => setQty(l.id, 0)}>Eliminar</button>
+                    <button className="remove" onClick={() => setQty(l.id, 0)}>{t('cart.remove')}</button>
                   </div>
                 </div>
               ))}
               {ups.length > 0 && (
                 <div className="upsell">
-                  <h4>Completa tu look</h4>
+                  <h4>{t('cart.completeYourLook')}</h4>
                   <div className="upsell-row">
                     {ups.map((p) => (
                       <button key={p.id} className="mini" onClick={() => add(p, 1, false)}>
                         <img src={p.images[0]} alt="" />
-                        <div><b>{p.name}</b>{clp(p.price)} · <u>Agregar</u></div>
+                        <div><b>{p.name}</b>{clp(p.price)} · <u>{t('cart.add')}</u></div>
                       </button>
                     ))}
                   </div>
@@ -114,13 +133,13 @@ function CartDrawer() {
         {lines.length > 0 && (
           <div className="drawer-foot">
             <div className="totals">
-              <div className="row"><span>Subtotal</span><span>{clp(subtotal)}</span></div>
-              {discount > 0 && <div className="row disc"><span>Descuento</span><span>−{clp(discount)}</span></div>}
-              <div className="row total"><span>Total</span><span>{clp(merchandise)}</span></div>
-              <span className="small muted">El despacho se calcula en el siguiente paso.</span>
+              <div className="row"><span>{t('cart.subtotal')}</span><span>{clp(subtotal)}</span></div>
+              {discount > 0 && <div className="row disc"><span>{t('cart.discount')}</span><span>−{clp(discount)}</span></div>}
+              <div className="row total"><span>{t('cart.total')}</span><span>{clp(merchandise)}</span></div>
+              <span className="small muted">{t('cart.shippingNote')}</span>
             </div>
-            <button className="btn btn-dark btn-lg btn-block" onClick={() => go('/checkout')}>Ir a pagar</button>
-            <button className="link" style={{ justifySelf: 'center' }} onClick={() => go('/bolsa')}>Ver bolsa completa</button>
+            <button className="btn btn-dark btn-lg btn-block" onClick={() => go('/checkout')}>{t('cart.checkout')}</button>
+            <button className="link" style={{ justifySelf: 'center' }} onClick={() => go('/bolsa')}>{t('cart.viewBag')}</button>
           </div>
         )}
       </aside>
@@ -130,6 +149,7 @@ function CartDrawer() {
 
 function Footer() {
   const { config } = useShop();
+  const { t } = useTranslation();
   const s = config?.store || {};
   return (
     <footer className="footer">
@@ -137,18 +157,18 @@ function Footer() {
         <div className="footer-grid">
           <div>
             <div className="brand-word">Moon Safari</div>
-            <p style={{ maxWidth: 320, marginTop: 10 }}>{s.slogan || 'Stay Wild. Love Deeply.'} Jockeys con bordado en relieve y terminación tipo gamuza.</p>
+            <p style={{ maxWidth: 320, marginTop: 10 }}>{s.slogan || 'Stay Wild. Love Deeply.'} {t('footer.tagline')}</p>
           </div>
-          <div><h4>Comprar</h4><ul><li><Link to="/tienda">Toda la colección</Link></li><li><Link to="/bolsa">Mi bolsa</Link></li><li><Link to="/seguimiento">Seguir mi pedido</Link></li></ul></div>
-          <div><h4>Ayuda</h4><ul><li><Link to="/terminos">Envíos, cambios y devoluciones</Link></li>{s.whatsapp && <li><a href={`https://wa.me/${s.whatsapp}`} target="_blank" rel="noreferrer">WhatsApp</a></li>}{s.email && <li><a href={`mailto:${s.email}`}>{s.email}</a></li>}</ul></div>
-          <div><h4>Legal</h4><ul><li><Link to="/privacidad">Política de privacidad</Link></li><li><Link to="/derechos">Ejercer mis derechos</Link></li><li><button onClick={() => window.dispatchEvent(new Event('ms:cookies'))}>Preferencias de cookies</button></li></ul></div>
+          <div><h4>{t('footer.shop')}</h4><ul><li><Link to="/tienda">{t('footer.collection')}</Link></li><li><Link to="/bolsa">{t('footer.myBag')}</Link></li><li><Link to="/seguimiento">{t('footer.trackMyOrder')}</Link></li></ul></div>
+          <div><h4>{t('footer.help')}</h4><ul><li><Link to="/terminos">{t('footer.shippingReturns')}</Link></li>{s.whatsapp && <li><a href={`https://wa.me/${s.whatsapp}`} target="_blank" rel="noreferrer">WhatsApp</a></li>}{s.email && <li><a href={`mailto:${s.email}`}>{s.email}</a></li>}</ul></div>
+          <div><h4>{t('footer.legal')}</h4><ul><li><Link to="/privacidad">{t('footer.privacy')}</Link></li><li><Link to="/derechos">{t('footer.rights')}</Link></li><li><button onClick={() => window.dispatchEvent(new Event('ms:cookies'))}>{t('footer.cookieSettings')}</button></li></ul></div>
         </div>
         <div className="footer-bottom">
-          <span>Copyright © {new Date().getFullYear()} Moon Safari. Todos los derechos reservados.</span>
-          <span>Pago seguro: Flow · Transferencia bancaria</span>
+          <span>{t('footer.copyright', { year: new Date().getFullYear() })}</span>
+          <span>{t('footer.securePayment')}</span>
         </div>
         <a className="made-by" href="https://rids.cl" target="_blank" rel="noopener" aria-label="Sitio creado por RIDS, soluciones tecnológicas e informáticas (abre rids.cl)">
-          <span>Sitio creado por</span>
+          <span>{t('footer.madeBy')}</span>
           <img src="/img/rids-logo.webp" alt="RIDS" width="96" height="33" loading="lazy" />
         </a>
       </div>
@@ -157,19 +177,20 @@ function Footer() {
 }
 
 function CookieBanner() {
+  const { t } = useTranslation();
   const [show, setShow] = useState(() => !storage.get('ms_cookies', null));
   const [cfg, setCfg] = useState(false);
   useEffect(() => { const h = () => { setShow(true); setCfg(true); }; window.addEventListener('ms:cookies', h); return () => window.removeEventListener('ms:cookies', h); }, []);
   if (!show) return null;
   const save = (analytics) => { storage.set('ms_cookies', { essential: true, analytics, at: new Date().toISOString(), version: 1 }); setShow(false); };
   return (
-    <div className="cookie" role="dialog" aria-label="Preferencias de cookies">
-      <p>Usamos almacenamiento esencial para que tu bolsa y tu compra funcionen. Las cookies de medición son opcionales y solo se activan si las aceptas. <Link to="/privacidad">Más información</Link></p>
-      {cfg && <label className="check" style={{ marginBottom: 12 }}><input type="checkbox" checked disabled /> Esenciales (siempre activas)</label>}
+    <div className="cookie" role="dialog" aria-label={t('cookies.dialogLabel')}>
+      <p>{t('cookies.body')} <Link to="/privacidad">{t('cookies.moreInfo')}</Link></p>
+      {cfg && <label className="check" style={{ marginBottom: 12 }}><input type="checkbox" checked disabled /> {t('cookies.essential')}</label>}
       <div className="row">
-        <button className="btn btn-ghost" onClick={() => save(false)}>Rechazar</button>
-        {!cfg && <button className="btn btn-ghost" onClick={() => setCfg(true)}>Configurar</button>}
-        <button className="btn btn-dark" onClick={() => save(true)}>Aceptar</button>
+        <button className="btn btn-ghost" onClick={() => save(false)}>{t('cookies.decline')}</button>
+        {!cfg && <button className="btn btn-ghost" onClick={() => setCfg(true)}>{t('cookies.configure')}</button>}
+        <button className="btn btn-dark" onClick={() => save(true)}>{t('cookies.accept')}</button>
       </div>
     </div>
   );
@@ -177,6 +198,7 @@ function CookieBanner() {
 
 export default function Layout() {
   const { config, toast } = useShop();
+  const { t } = useTranslation();
   const loc = useLocation();
   useEffect(() => { window.scrollTo(0, 0); }, [loc.pathname]);
   const sticky = loc.pathname.startsWith('/jockey/');
@@ -188,7 +210,7 @@ export default function Layout() {
       <main id="contenido"><Outlet /></main>
       <Footer />
       <CartDrawer />
-      {wa && <a className="wa" href={`https://wa.me/${wa}?text=${encodeURIComponent('Hola Moon Safari, quiero consultar por un jockey')}`} target="_blank" rel="noreferrer" aria-label="Escríbenos por WhatsApp"><WhatsApp /></a>}
+      {wa && <a className="wa" href={`https://wa.me/${wa}?text=${encodeURIComponent(t('wa'))}`} target="_blank" rel="noreferrer" aria-label="WhatsApp"><WhatsApp /></a>}
       <DesignAgent />
       <CookieBanner />
       {toast && <div className="toast" role="status">{toast}</div>}
