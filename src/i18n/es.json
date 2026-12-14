@@ -176,6 +176,24 @@
     "next": "Siguiente",
     "hint": "Arrastra el perchero · toca un jockey para verlo"
   },
+  "card": {
+    "soldOut": "Agotado",
+    "lowStock": "¡Últimas {{n}} unidades!",
+    "bestSeller": "Más vendido",
+    "new": "Nuevo",
+    "add": "Agregar"
+  },
+  "cap3d": {
+    "loading": "Cargando 3D…",
+    "ariaHint": "Mueve el mouse o arrastra para girarlo.",
+    "hint": "Mueve el mouse sobre el jockey o arrástralo para girarlo en cualquier dirección",
+    "detail": "Ver bordado",
+    "back": "Atrás",
+    "top": "Arriba",
+    "under": "Abajo",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar"
+  },
   "shop": {
     "headline": "Tienda. <span>La mejor forma de llevar tu historia.</span>",
     "filterLabel": "Filtrar por color",

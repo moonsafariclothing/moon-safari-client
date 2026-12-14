@@ -176,6 +176,24 @@
     "next": "Next",
     "hint": "Drag the rack · tap a cap to view it"
   },
+  "card": {
+    "soldOut": "Sold out",
+    "lowStock": "Only {{n}} left!",
+    "bestSeller": "Best seller",
+    "new": "New",
+    "add": "Add"
+  },
+  "cap3d": {
+    "loading": "Loading 3D…",
+    "ariaHint": "Move the mouse or drag to rotate.",
+    "hint": "Move the mouse over the cap or drag it to rotate in any direction",
+    "detail": "View embroidery",
+    "back": "Back",
+    "top": "Top",
+    "under": "Under",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out"
+  },
   "shop": {
     "headline": "Store. <span>The best way to wear your story.</span>",
     "filterLabel": "Filter by color",

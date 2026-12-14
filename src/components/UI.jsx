@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useShop } from '../context/ShopContext.jsx';
 import { clp } from '../lib/api.js';
 import { useEffect as useEff, useState as useSt } from 'react';
@@ -26,20 +27,22 @@ export function Price({ p }) {
 
 export function ProductCard({ p }) {
   const { add } = useShop();
+  const { t } = useTranslation();
+  const tag = p.soldOut ? '' : p.lowStock ? t('card.lowStock', { n: p.lowStock }) : p.featured ? t('card.bestSeller') : t('card.new');
   return (
     <article className="card">
       <Link to={`/jockey/${p.slug}`} className="card-media" aria-label={p.name}>
         <img src={p.images[0]} alt={`Jockey ${p.name} ${p.color}`} loading="lazy" />
         {p.images[1] && <img className="alt" src={p.images[1]} alt="" loading="lazy" />}
-        {p.soldOut && <span className="chip-sold">Agotado</span>}
+        {p.soldOut && <span className="chip-sold">{t('card.soldOut')}</span>}
       </Link>
       <div className="card-body">
-        <span className="card-tag">{p.soldOut ? '' : p.lowStock ? `¡Últimas ${p.lowStock} unidades!` : p.featured ? 'Más vendido' : 'Nuevo'}</span>
+        <span className="card-tag">{tag}</span>
         <Link to={`/jockey/${p.slug}`} className="card-name">{p.name}</Link>
         <span className="card-sub"><i className="swatch" style={{ background: p.colorHex }} />{p.color} · {p.tagline}</span>
         <div className="card-foot">
           <Price p={p} />
-          <button className="btn btn-dark quick" onClick={() => add(p)} disabled={p.soldOut}>{p.soldOut ? 'Agotado' : 'Agregar'}</button>
+          <button className="btn btn-dark quick" onClick={() => add(p)} disabled={p.soldOut}>{p.soldOut ? t('card.soldOut') : t('card.add')}</button>
         </div>
       </div>
     </article>

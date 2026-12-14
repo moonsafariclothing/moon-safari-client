@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -18,6 +19,7 @@ const Cap3D = forwardRef(function Cap3D({ autoRotate = true, dark = false, contr
   const st = useRef(null);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  const { t } = useTranslation();
 
   useEffect(() => {
     const el = host.current; if (!el) return;
@@ -188,22 +190,22 @@ const Cap3D = forwardRef(function Cap3D({ autoRotate = true, dark = false, contr
 
   if (failed) return null;
   return (
-    <div className={`cap3d ${dark ? 'dark' : ''} ${className}`} role="img" aria-label={`${label}. Mueve el mouse o arrastra para girarlo.`}
+    <div className={`cap3d ${dark ? 'dark' : ''} ${className}`} role="img" aria-label={`${label}. ${t('cap3d.ariaHint')}`}
       style={dark ? { background: 'radial-gradient(closest-side, rgba(255,255,255,.2), rgba(255,255,255,.06) 55%, transparent)' } : undefined}>
       <div className="cap3d-canvas" ref={host} />
-      {!ready && <div className="cap3d-loading">Cargando 3D…</div>}
+      {!ready && <div className="cap3d-loading">{t('cap3d.loading')}</div>}
       {controls && (
         <div className="cap3d-ctrl">
-          <button onClick={api.detail}>Ver bordado</button>
-          <button onClick={api.back}>Atrás</button>
-          <button onClick={api.top}>Arriba</button>
-          <button onClick={api.under}>Abajo</button>
-          <button onClick={() => api.zoom(0.85)} aria-label="Acercar">+</button>
-          <button onClick={() => api.zoom(1.18)} aria-label="Alejar">−</button>
+          <button onClick={api.detail}>{t('cap3d.detail')}</button>
+          <button onClick={api.back}>{t('cap3d.back')}</button>
+          <button onClick={api.top}>{t('cap3d.top')}</button>
+          <button onClick={api.under}>{t('cap3d.under')}</button>
+          <button onClick={() => api.zoom(0.85)} aria-label={t('cap3d.zoomIn')}>+</button>
+          <button onClick={() => api.zoom(1.18)} aria-label={t('cap3d.zoomOut')}>−</button>
           <button onClick={api.reset}>360°</button>
         </div>
       )}
-      <span className="cap3d-hint">Mueve el mouse sobre el jockey o arrástralo para girarlo en cualquier dirección</span>
+      <span className="cap3d-hint">{t('cap3d.hint')}</span>
     </div>
   );
 });
