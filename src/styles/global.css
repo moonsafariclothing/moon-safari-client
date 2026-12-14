@@ -1,4 +1,9 @@
 /* â”€â”€â”€â”€â”€â”€â”€â”€â”€ Moon Safari Â· sistema visual (blanco y negro, inspiraciÃ³n tienda premium) â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* Ocultar badge de Netlify */
+img[alt="Deploys by Netlify"],
+a:has(> img[alt="Deploys by Netlify"]),
+[data-netlify-badge] { display: none !important; }
+
 :root {
   --black: #000;
   --ink: #1d1d1f;
