@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+const COLOR_EN = { 'Negro': 'Black', 'Café': 'Brown', 'Beige arena': 'Sand beige', 'Verde oliva': 'Olive green', 'Mostaza': 'Mustard', 'Crema': 'Cream', 'Rosa': 'Pink', 'Blanco': 'White', 'Marino': 'Navy' };
+const translateColor = (color, lang) => lang?.startsWith('en') ? (COLOR_EN[color] ?? color) : color;
 import { useShop } from '../context/ShopContext.jsx';
 import { clp } from '../lib/api.js';
 
@@ -11,7 +13,7 @@ const Rack3D = lazy(() => import('../three/Rack3D.jsx'));
 export function Rack({ products }) {
   const nav = useNavigate();
   const { add } = useShop();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [fp, setFp] = useState(null);
   const [cmd, setCmd] = useState(null);
   return (
@@ -27,7 +29,7 @@ export function Rack({ products }) {
       </div>
       {fp && (
         <div className="rack-info" aria-live="polite">
-          <b>{fp.name}</b><span>{fp.color} · {clp(fp.price)}</span>
+          <b>{fp.name}</b><span>{translateColor(fp.color, i18n.language)} · {clp(fp.price)}</span>
           <div className="cta-row" style={{ marginTop: 14 }}>
             <button className="btn btn-light" onClick={() => add(fp)} disabled={fp.soldOut}>{fp.soldOut ? t('home.soldOut') : t('rack.addToBag')}</button>
             <Link className="link" to={`/jockey/${fp.slug}`} style={{ color: '#f5f5f7' }}>{t('rack.viewDetails')}</Link>

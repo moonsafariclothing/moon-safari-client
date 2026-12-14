@@ -4,6 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { useShop } from '../context/ShopContext.jsx';
 import { clp } from '../lib/api.js';
 import { useEffect as useEff, useState as useSt } from 'react';
+
+const COLOR_EN = { 'Negro': 'Black', 'Café': 'Brown', 'Beige arena': 'Sand beige', 'Verde oliva': 'Olive green', 'Mostaza': 'Mustard', 'Crema': 'Cream', 'Rosa': 'Pink', 'Blanco': 'White', 'Marino': 'Navy' };
+const translateColor = (color, lang) => lang?.startsWith('en') ? (COLOR_EN[color] ?? color) : color;
 import CapSVG from './CapSVG.jsx';
 import { customDesign } from '../three/designs.js';
 
@@ -27,8 +30,9 @@ export function Price({ p }) {
 
 export function ProductCard({ p }) {
   const { add } = useShop();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const tag = p.soldOut ? '' : p.lowStock ? t('card.lowStock', { n: p.lowStock }) : p.featured ? t('card.bestSeller') : t('card.new');
+  const colorLabel = translateColor(p.color, i18n.language);
   return (
     <article className="card">
       <Link to={`/jockey/${p.slug}`} className="card-media" aria-label={p.name}>
@@ -39,7 +43,7 @@ export function ProductCard({ p }) {
       <div className="card-body">
         <span className="card-tag">{tag}</span>
         <Link to={`/jockey/${p.slug}`} className="card-name">{p.name}</Link>
-        <span className="card-sub"><i className="swatch" style={{ background: p.colorHex }} />{p.color} · {p.tagline}</span>
+        <span className="card-sub"><i className="swatch" style={{ background: p.colorHex }} />{colorLabel} · {p.tagline}</span>
         <div className="card-foot">
           <Price p={p} />
           <button className="btn btn-dark quick" onClick={() => add(p)} disabled={p.soldOut}>{p.soldOut ? t('card.soldOut') : t('card.add')}</button>

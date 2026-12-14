@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { useShop } from '../context/ShopContext.jsx';
 import { api, clp } from '../lib/api.js';
 import { ProductCard, Reveal } from '../components/UI.jsx';
+const COLOR_EN = { 'Negro': 'Black', 'Café': 'Brown', 'Beige arena': 'Sand beige', 'Verde oliva': 'Olive green', 'Mostaza': 'Mustard', 'Crema': 'Cream', 'Rosa': 'Pink', 'Blanco': 'White', 'Marino': 'Navy' };
+const translateColor = (color, lang) => lang?.startsWith('en') ? (COLOR_EN[color] ?? color) : color;
 import { Truck, Lock, Store, Return } from '../components/Icons.jsx';
 import { lazy, Suspense } from 'react';
 import { Spin, Loupe, Zoomer } from '../components/Showcase.jsx';
@@ -13,7 +15,7 @@ const Cap3D = lazy(() => import('../three/Cap3D.jsx'));
 export default function Product() {
   const { slug } = useParams();
   const { products, add, config } = useShop();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [p, setP] = useState(null);
   const [err, setErr] = useState('');
   const [img, setImg] = useState(0);
@@ -73,12 +75,12 @@ export default function Product() {
           <div className="buy-box">
             <div>
               <span className="small muted">{t('product.colorLabel')}</span>
-              <div style={{ fontWeight: 600, marginTop: 4 }}><i className="swatch" style={{ background: p.colorHex }} />{p.color}</div>
+              <div style={{ fontWeight: 600, marginTop: 4 }}><i className="swatch" style={{ background: p.colorHex }} />{translateColor(p.color, i18n.language)}</div>
               {colores.length > 1 && (
                 <div className="filters" role="group" aria-label={t('product.otherColors')} style={{ marginTop: 10, gap: 6 }}>
                   {colores.map((x) => (
                     <Link key={x.slug} to={`/jockey/${x.slug}`} className={`chip ${x.slug === p.slug ? 'on' : ''}`} aria-current={x.slug === p.slug ? 'true' : undefined}>
-                      <i className="swatch" style={{ background: x.colorHex, margin: 0 }} />{x.color}
+                      <i className="swatch" style={{ background: x.colorHex, margin: 0 }} />{translateColor(x.color, i18n.language)}
                     </Link>
                   ))}
                 </div>

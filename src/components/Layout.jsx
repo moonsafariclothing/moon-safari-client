@@ -17,8 +17,7 @@ function LangToggle() {
       aria-label={isEn ? 'Cambiar a español' : 'Switch to English'}
       title={isEn ? 'Cambiar a español' : 'Switch to English'}
     >
-      <span className="lang-current">{isEn ? 'EN' : 'ES'}</span>
-      <span className="lang-other">{isEn ? 'ES' : 'EN'}</span>
+      {isEn ? 'EN' : 'ES'}
     </button>
   );
 }
