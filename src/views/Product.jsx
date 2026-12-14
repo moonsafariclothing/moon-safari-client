@@ -102,7 +102,7 @@ export default function Product() {
           </div>
 
           <p style={{ color: 'var(--ink-2)' }}>{p.story}</p>
-          <details className="acc" open><summary>{t('product.detailsAccordion')}</summary><ul>{p.details.map((d) => <li key={d}>{d}</li>)}</ul></details>
+          <details className="acc" open><summary>{t('product.detailsAccordion')}</summary><ul>{[1,2,3,4,5].map((n) => <li key={n}>{t(`product.detail${n}`)}</li>)}</ul></details>
           <details className="acc"><summary>{t('product.shippingAccordion')}</summary><ul><li>{t('product.shipping1')}</li><li>{t('product.shipping2')}</li><li>{t('product.shipping3')}</li></ul></details>
           <details className="acc"><summary>{t('product.careAccordion')}</summary><ul><li>{t('product.care1')}</li><li>{t('product.care2')}</li><li>{t('product.care3')}</li></ul></details>
         </div>

@@ -146,7 +146,7 @@
     "detailsAccordion": "Todo está en los detalles",
     "shippingAccordion": "Envíos",
     "shipping1": "Santiago: envío propio por comuna, 24 a 48 h hábiles.",
-    "shipping2": "Regiones: courier a domicilio, 2 a 5 días hábiles.",
+    "shipping2": "Regiones: courier a domicilio, 10 días hábiles.",
     "shipping3": "Recibirás el número de seguimiento por correo.",
     "careAccordion": "Cuidados",
     "care1": "Limpiar con paño húmedo o cepillo suave.",
@@ -157,7 +157,24 @@
     "zoomBtn": "Zoom al detalle del bordado",
     "relatedTitle": "Completa tu look. <span>{{sub}}</span>",
     "relatedPromo": "Lleva {{min}} y ahorra {{pct}}%.",
-    "relatedMore": "Más de la colección."
+    "relatedMore": "Más de la colección.",
+    "detail1": "Bordado 3D de alta densidad, se eleva del tejido",
+    "detail2": "Acabado suave y aterciopelado al tacto",
+    "detail3": "Visera curva con costuras paralelas",
+    "detail4": "Cierre trasero ajustable con hebilla metálica",
+    "detail5": "Talla única ajustable"
+  },
+  "rack": {
+    "label": "Perchero de la colección",
+    "eyebrow": "El perchero",
+    "title": "Toda la colección.",
+    "sub": "Gira el perchero.",
+    "loading": "Armando el perchero…",
+    "addToBag": "Agregar a la bolsa",
+    "viewDetails": "Ver detalles",
+    "prev": "Anterior",
+    "next": "Siguiente",
+    "hint": "Arrastra el perchero · toca un jockey para verlo"
   },
   "shop": {
     "headline": "Tienda. <span>La mejor forma de llevar tu historia.</span>",

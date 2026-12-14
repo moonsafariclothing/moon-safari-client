@@ -146,7 +146,7 @@
     "detailsAccordion": "It's all in the details",
     "shippingAccordion": "Shipping",
     "shipping1": "Santiago: local delivery by district, 24–48 business hours.",
-    "shipping2": "Regions: home courier delivery, 2–5 business days.",
+    "shipping2": "Regions: home courier delivery, 10 business days.",
     "shipping3": "You'll receive a tracking number by email.",
     "careAccordion": "Care",
     "care1": "Clean with a damp cloth or soft brush.",
@@ -157,7 +157,24 @@
     "zoomBtn": "Zoom to embroidery detail",
     "relatedTitle": "Complete your look. <span>{{sub}}</span>",
     "relatedPromo": "Get {{min}} and save {{pct}}%.",
-    "relatedMore": "More from the collection."
+    "relatedMore": "More from the collection.",
+    "detail1": "High-density 3D embroidery that rises off the fabric",
+    "detail2": "Soft and velvety finish to the touch",
+    "detail3": "Curved brim with parallel stitching",
+    "detail4": "Adjustable back closure with metal buckle",
+    "detail5": "One size fits all"
+  },
+  "rack": {
+    "label": "Collection rack",
+    "eyebrow": "The rack",
+    "title": "Full collection.",
+    "sub": "Spin the rack.",
+    "loading": "Loading rack…",
+    "addToBag": "Add to bag",
+    "viewDetails": "View details",
+    "prev": "Previous",
+    "next": "Next",
+    "hint": "Drag the rack · tap a cap to view it"
   },
   "shop": {
     "headline": "Store. <span>The best way to wear your story.</span>",

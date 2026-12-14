@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useShop } from '../context/ShopContext.jsx';
 import { clp } from '../lib/api.js';
 
@@ -10,16 +11,17 @@ const Rack3D = lazy(() => import('../three/Rack3D.jsx'));
 export function Rack({ products }) {
   const nav = useNavigate();
   const { add } = useShop();
+  const { t } = useTranslation();
   const [fp, setFp] = useState(null);
   const [cmd, setCmd] = useState(null);
   return (
-    <section className="rack-sec" aria-label="Perchero de la colección">
+    <section className="rack-sec" aria-label={t('rack.label')}>
       <div className="rack-head">
-        <p className="eyebrow">El perchero</p>
-        <h2 className="h1">Toda la colección.<br /><span>Gira el perchero.</span></h2>
+        <p className="eyebrow">{t('rack.eyebrow')}</p>
+        <h2 className="h1">{t('rack.title')}<br /><span>{t('rack.sub')}</span></h2>
       </div>
       <div className="rack-stage3d">
-        <Suspense fallback={<div className="cap3d-loading">Armando el perchero…</div>}>
+        <Suspense fallback={<div className="cap3d-loading">{t('rack.loading')}</div>}>
           <Rack3D products={products.filter((p) => !p.variantOf)} onFront={setFp} onOpen={(p) => nav(`/jockey/${p.slug}`)} command={cmd} />
         </Suspense>
       </div>
@@ -27,13 +29,13 @@ export function Rack({ products }) {
         <div className="rack-info" aria-live="polite">
           <b>{fp.name}</b><span>{fp.color} · {clp(fp.price)}</span>
           <div className="cta-row" style={{ marginTop: 14 }}>
-            <button className="btn btn-light" onClick={() => add(fp)} disabled={fp.soldOut}>{fp.soldOut ? 'Agotado' : 'Agregar a la bolsa'}</button>
-            <Link className="link" to={`/jockey/${fp.slug}`} style={{ color: '#f5f5f7' }}>Ver detalles</Link>
+            <button className="btn btn-light" onClick={() => add(fp)} disabled={fp.soldOut}>{fp.soldOut ? t('home.soldOut') : t('rack.addToBag')}</button>
+            <Link className="link" to={`/jockey/${fp.slug}`} style={{ color: '#f5f5f7' }}>{t('rack.viewDetails')}</Link>
           </div>
           <div className="rack-nav">
-            <button onClick={() => setCmd({ dir: -1, t: Date.now() })} aria-label="Anterior">‹</button>
-            <span>Arrastra el perchero · toca un jockey para verlo</span>
-            <button onClick={() => setCmd({ dir: 1, t: Date.now() })} aria-label="Siguiente">›</button>
+            <button onClick={() => setCmd({ dir: -1, t: Date.now() })} aria-label={t('rack.prev')}>‹</button>
+            <span>{t('rack.hint')}</span>
+            <button onClick={() => setCmd({ dir: 1, t: Date.now() })} aria-label={t('rack.next')}>›</button>
           </div>
         </div>
       )}
