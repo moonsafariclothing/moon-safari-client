@@ -6,7 +6,20 @@ import { clp } from '../lib/api.js';
 import { useEffect as useEff, useState as useSt } from 'react';
 
 const COLOR_EN = { 'Negro': 'Black', 'Café': 'Brown', 'Beige arena': 'Sand beige', 'Verde oliva': 'Olive green', 'Mostaza': 'Mustard', 'Crema': 'Cream', 'Rosa': 'Pink', 'Blanco': 'White', 'Marino': 'Navy' };
+const TAGLINE_EN = {
+  'Ama sin miedo.': 'Love fearlessly.',
+  'Nunca sigas a la multitud.': 'Never follow the crowd.',
+  'Domina tu territorio.': 'Own your territory.',
+  'No necesitas llamar la atención cuando tienes actitud.': 'You don\'t need to stand out when you have attitude.',
+  'No naciste para encajar. Naciste para reinar.': 'You weren\'t born to fit in. You were born to reign.',
+  'Mira más allá de lo evidente.': 'Look beyond the obvious.',
+  'Nacido para ser libre.': 'Born to be free.',
+  'No sigas a la multitud. Sigue tus instintos.': 'Don\'t follow the crowd. Follow your instincts.',
+  'La suerte se construye.': 'Luck is built.',
+  'Pasa desapercibido. Deja huella.': 'Go unnoticed. Leave a mark.',
+};
 const translateColor = (color, lang) => lang?.startsWith('en') ? (COLOR_EN[color] ?? color) : color;
+const translateTagline = (tagline, lang) => lang?.startsWith('en') ? (TAGLINE_EN[tagline] ?? tagline) : tagline;
 import CapSVG from './CapSVG.jsx';
 import { customDesign } from '../three/designs.js';
 
@@ -43,7 +56,7 @@ export function ProductCard({ p }) {
       <div className="card-body">
         <span className="card-tag">{tag}</span>
         <Link to={`/jockey/${p.slug}`} className="card-name">{p.name}</Link>
-        <span className="card-sub"><i className="swatch" style={{ background: p.colorHex }} />{colorLabel} · {p.tagline}</span>
+        <span className="card-sub"><i className="swatch" style={{ background: p.colorHex }} />{colorLabel} · {translateTagline(p.tagline, i18n.language)}</span>
         <div className="card-foot">
           <Price p={p} />
           <button className="btn btn-dark quick" onClick={() => add(p)} disabled={p.soldOut}>{p.soldOut ? t('card.soldOut') : t('card.add')}</button>

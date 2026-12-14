@@ -5,7 +5,20 @@ import { useShop } from '../context/ShopContext.jsx';
 import { api, clp } from '../lib/api.js';
 import { ProductCard, Reveal } from '../components/UI.jsx';
 const COLOR_EN = { 'Negro': 'Black', 'Café': 'Brown', 'Beige arena': 'Sand beige', 'Verde oliva': 'Olive green', 'Mostaza': 'Mustard', 'Crema': 'Cream', 'Rosa': 'Pink', 'Blanco': 'White', 'Marino': 'Navy' };
+const TAGLINE_EN = {
+  'Ama sin miedo.': 'Love fearlessly.',
+  'Nunca sigas a la multitud.': 'Never follow the crowd.',
+  'Domina tu territorio.': 'Own your territory.',
+  'No necesitas llamar la atención cuando tienes actitud.': 'You don\'t need to stand out when you have attitude.',
+  'No naciste para encajar. Naciste para reinar.': 'You weren\'t born to fit in. You were born to reign.',
+  'Mira más allá de lo evidente.': 'Look beyond the obvious.',
+  'Nacido para ser libre.': 'Born to be free.',
+  'No sigas a la multitud. Sigue tus instintos.': 'Don\'t follow the crowd. Follow your instincts.',
+  'La suerte se construye.': 'Luck is built.',
+  'Pasa desapercibido. Deja huella.': 'Go unnoticed. Leave a mark.',
+};
 const translateColor = (color, lang) => lang?.startsWith('en') ? (COLOR_EN[color] ?? color) : color;
+const translateTagline = (tagline, lang) => lang?.startsWith('en') ? (TAGLINE_EN[tagline] ?? tagline) : tagline;
 import { Truck, Lock, Store, Return } from '../components/Icons.jsx';
 import { lazy, Suspense } from 'react';
 import { Spin, Loupe, Zoomer } from '../components/Showcase.jsx';
@@ -68,7 +81,7 @@ export default function Product() {
         <div className="buy">
           <span className="eyebrow">{eyebrow}</span>
           <h1 className="h1">{p.name}</h1>
-          <p className="tagline">{p.tagline}</p>
+          <p className="tagline">{translateTagline(p.tagline, i18n.language)}</p>
           <div className="buy-price">{clp(p.price)}{p.compareAt > p.price && <s>{clp(p.compareAt)}</s>}</div>
           {promo?.enabled && <div className="promo-pill" style={{ marginTop: 12 }}>{promo.label}</div>}
 
