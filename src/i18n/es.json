@@ -3,9 +3,11 @@
   "nav": {
     "menu": "Menú",
     "store": "Tienda",
-    "createYours": "Crea el tuyo",
+    "collection": "Colección",
+    "rabbits": "Rabbits",
+    "ourSpirit": "Our Spirit",
+    "createYours": "Haz tu diseño",
     "trackOrder": "Seguimiento",
-    "shipping": "Envíos y cambios",
     "bagLabel": "Bolsa, {{count}} productos"
   },
   "cart": {
@@ -26,7 +28,7 @@
     "viewBag": "Ver bolsa completa"
   },
   "footer": {
-    "tagline": "Jockeys con bordado en relieve y terminación tipo gamuza.",
+    "tagline": "Jockeys con bordado 3D de alta densidad.",
     "shop": "Comprar",
     "collection": "Toda la colección",
     "myBag": "Mi bolsa",
@@ -58,10 +60,14 @@
     "heroCta": "Descubre la colección",
     "starEyebrow": "Producto estrella",
     "starLead": "Gíralo 360°. Míralo por todos lados.",
-    "embroideryRaise": "Bordado en relieve",
-    "embroideryRaiseDesc": "Alta densidad, se siente al tacto.",
-    "suede": "Terminación tipo gamuza",
-    "suedeDesc": "Suave y aterciopelada.",
+    "embroidery3d": "Bordado 3D",
+    "embroidery3dDesc": "Alta densidad con volumen real, se eleva del tejido.",
+    "suedeFinish": "Terminación premium",
+    "suedeFinishDesc": "Tacto suave y aterciopelado.",
+    "embroideryRaise": "Bordado 3D",
+    "embroideryRaiseDesc": "Alta densidad con volumen real, se eleva del tejido.",
+    "suede": "Terminación premium",
+    "suedeDesc": "Tacto suave y aterciopelado.",
     "brim": "Visera curva",
     "brimDesc": "Costuras paralelas de precisión.",
     "back": "Ajuste trasero",

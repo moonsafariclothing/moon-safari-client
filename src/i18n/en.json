@@ -3,9 +3,11 @@
   "nav": {
     "menu": "Menu",
     "store": "Store",
-    "createYours": "Create yours",
+    "collection": "Collection",
+    "rabbits": "Rabbits",
+    "ourSpirit": "Our Spirit",
+    "createYours": "Design Yours",
     "trackOrder": "Track order",
-    "shipping": "Shipping & returns",
     "bagLabel": "Bag, {{count}} items"
   },
   "cart": {
@@ -26,7 +28,7 @@
     "viewBag": "View full bag"
   },
   "footer": {
-    "tagline": "Caps with raised embroidery and suede-like finish.",
+    "tagline": "Caps with high-density 3D embroidery.",
     "shop": "Shop",
     "collection": "Full collection",
     "myBag": "My bag",
@@ -58,10 +60,14 @@
     "heroCta": "Discover the collection",
     "starEyebrow": "Featured product",
     "starLead": "Rotate 360°. See it from every angle.",
-    "embroideryRaise": "Raised embroidery",
-    "embroideryRaiseDesc": "High density — you can feel it.",
-    "suede": "Suede-like finish",
-    "suedeDesc": "Soft and velvety.",
+    "embroidery3d": "3D Embroidery",
+    "embroidery3dDesc": "High density with real volume — rises off the fabric.",
+    "suedeFinish": "Premium finish",
+    "suedeFinishDesc": "Soft and velvety to the touch.",
+    "embroideryRaise": "3D Embroidery",
+    "embroideryRaiseDesc": "High density with real volume — rises off the fabric.",
+    "suede": "Premium finish",
+    "suedeDesc": "Soft and velvety to the touch.",
     "brim": "Curved brim",
     "brimDesc": "Precision parallel stitching.",
     "back": "Back adjustment",

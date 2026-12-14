@@ -596,6 +596,13 @@ img.spin-img { position: absolute; inset: 0; }
 /* â”€â”€â”€â”€â”€â”€â”€â”€â”€ Luna: agente de diseÃ±o â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .nav-create { font-size: 13px; color: #d6b97a; font-weight: 500; }
 .nav-create:hover { color: #f0d9a5; }
+.nav-dropdown { position: relative; display: flex; align-items: center; }
+.nav-dropdown-btn { font-size: 13px; color: rgba(255,255,255,.85); display: flex; align-items: center; gap: 3px; }
+.nav-dropdown-btn:hover { color: #fff; opacity: 1; }
+.nav-chevron { font-size: 10px; }
+.nav-dropdown-menu { position: absolute; top: calc(100% + 8px); left: 0; background: #1a1a1a; border: 1px solid rgba(255,255,255,.12); border-radius: 10px; padding: 6px; min-width: 140px; z-index: 100; }
+.nav-dropdown-menu a { display: block; padding: 9px 14px; font-size: 13px; color: rgba(255,255,255,.85); border-radius: 6px; white-space: nowrap; }
+.nav-dropdown-menu a:hover { background: rgba(255,255,255,.08); color: #fff; }
 .mobile-create { text-align: left; font-size: 30px; font-weight: 600; color: #d6b97a; padding: 8px 0; letter-spacing: -0.02em; }
 .mascot .mascot-ears { transform-origin: 60px 50px; animation: earWiggle 4s ease-in-out infinite; }
 @keyframes earWiggle { 0%, 88%, 100% { transform: rotate(0); } 92% { transform: rotate(-4deg); } 96% { transform: rotate(3deg); } }

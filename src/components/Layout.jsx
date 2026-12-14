@@ -21,6 +21,21 @@ function LangToggle() {
   );
 }
 
+function CollectionDropdown() {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="nav-dropdown" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+      <button className="nav-dropdown-btn" aria-haspopup="true" aria-expanded={open}>{t('nav.collection')} <span className="nav-chevron">▾</span></button>
+      {open && (
+        <div className="nav-dropdown-menu">
+          <NavLink to="/tienda" onClick={() => setOpen(false)}>{t('nav.rabbits')}</NavLink>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Nav() {
   const { count, setDrawer, bump } = useShop();
   const { t } = useTranslation();
@@ -34,12 +49,10 @@ function Nav() {
           <button className="icon-btn menu-btn" aria-label={t('nav.menu')} onClick={() => setOpen((o) => !o)}>{open ? <Close /> : <Menu />}</button>
           <Link to="/" className="nav-logo" aria-label="Moon Safari, inicio">MOON SAFARI</Link>
           <nav className="nav-links" aria-label="Principal">
-            <NavLink to="/tienda" end>{t('nav.store')}</NavLink>
-            <NavLink to="/jockey/the-romantic">The Romantic</NavLink>
-            <NavLink to="/jockey/the-outlaw">The Street</NavLink>
+            <CollectionDropdown />
+            <NavLink to="/#our-spirit" onClick={(e) => { e.preventDefault(); document.getElementById('our-spirit')?.scrollIntoView({ behavior: 'smooth' }); window.location.pathname !== '/' && (window.location.href = '/#our-spirit'); }}>{t('nav.ourSpirit')}</NavLink>
             <button className="nav-create" onClick={() => window.dispatchEvent(new Event('ms:designer'))}>{t('nav.createYours')}</button>
             <NavLink to="/seguimiento">{t('nav.trackOrder')}</NavLink>
-            <NavLink to="/terminos">{t('nav.shipping')}</NavLink>
           </nav>
           <div className="nav-actions">
             <LangToggle />
@@ -51,12 +64,10 @@ function Nav() {
       </header>
       {open && (
         <nav className="mobile-menu" aria-label={t('nav.menu')}>
-          <Link to="/tienda">{t('nav.store')}</Link>
-          <Link to="/jockey/the-romantic">The Romantic</Link>
-          <Link to="/jockey/the-outlaw">The Street</Link>
-          <button className="mobile-create" onClick={() => window.dispatchEvent(new Event('ms:designer'))}>{t('nav.createYours')}</button>
+          <Link to="/tienda">{t('nav.rabbits')}</Link>
+          <Link to="/#our-spirit" onClick={() => { setOpen(false); setTimeout(() => document.getElementById('our-spirit')?.scrollIntoView({ behavior: 'smooth' }), 50); }}>{t('nav.ourSpirit')}</Link>
+          <button className="mobile-create" onClick={() => { setOpen(false); window.dispatchEvent(new Event('ms:designer')); }}>{t('nav.createYours')}</button>
           <Link to="/seguimiento">{t('nav.trackOrder')}</Link>
-          <Link to="/terminos">{t('nav.shipping')}</Link>
           <LangToggle />
         </nav>
       )}

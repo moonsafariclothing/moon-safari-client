@@ -7,8 +7,8 @@ import { Truck, Shield, Needle, Gift } from '../components/Icons.jsx';
 import { lazy, Suspense, useState } from 'react';
 import { productDesign } from '../three/designs.js';
 const Cap3D = lazy(() => import('../three/Cap3D.jsx'));
-import { Spin, Loupe, Zoomer } from '../components/Showcase.jsx';
-import { Rack, Looks, GlassLens } from '../components/Experiences.jsx';
+import { Spin } from '../components/Showcase.jsx';
+import { Rack } from '../components/Experiences.jsx';
 import CapSVG from '../components/CapSVG.jsx';
 import { customDesign } from '../three/designs.js';
 import { useEffect } from 'react';
@@ -32,8 +32,8 @@ function Star({ p }) {
       </Reveal>
       <div className="star-stage">
         <div className="star-notes left">
-          <Reveal className="star-note"><b>{t('home.embroideryRaise')}</b><span>{t('home.embroideryRaiseDesc')}</span></Reveal>
-          <Reveal className="star-note" delay={120}><b>{t('home.suede')}</b><span>{t('home.suedeDesc')}</span></Reveal>
+          <Reveal className="star-note"><b>{t('home.embroidery3d')}</b><span>{t('home.embroidery3dDesc')}</span></Reveal>
+          <Reveal className="star-note" delay={120}><b>{t('home.suedeFinish')}</b><span>{t('home.suedeFinishDesc')}</span></Reveal>
         </div>
         <div className="star-3d">
           {productDesign(p)
@@ -54,29 +54,6 @@ function Star({ p }) {
   );
 }
 
-function Detail({ p }) {
-  const [open, setOpen] = useState(false);
-  const { t } = useTranslation();
-  if (!p?.macro) return null;
-  return (
-    <section className="detail" aria-label={t('home.detailHeadline')}>
-      <div className="detail-grid">
-        <Reveal><Loupe src={p.macro} hi={p.macroHd || p.macro} alt={`Primer plano del bordado de ${p.name}`} zoom={2.8} onOpen={() => setOpen(true)} /></Reveal>
-        <Reveal className="detail-copy" delay={120}>
-          <h2 className="h2">{t('home.detailHeadline')}</h2>
-          <p>{t('home.detailBody')}</p>
-          <ul className="detail-facts">
-            <li><b>{t('home.factRelief')}</b><span>{t('home.factReliefDesc')}</span></li>
-            <li><b>{t('home.factColor')}</b><span>{t('home.factColorDesc')}</span></li>
-            <li><b>{t('home.factDetail')}</b><span>{t('home.factDetailDesc')}</span></li>
-          </ul>
-          <button className="btn btn-light" style={{ marginTop: 24 }} onClick={() => setOpen(true)}>{t('home.zoomBtn')}</button>
-        </Reveal>
-      </div>
-      {open && <Zoomer images={[p.macroHd || p.macro]} focus={p.macroFocus || { x: 0.54, y: 0.34, w: 0.41, h: 0.63 }} initialZoom={3} title={`${p.name} · bordado`} onClose={() => setOpen(false)} />}
-    </section>
-  );
-}
 
 function CreateYours({ custom }) {
   const { t } = useTranslation();
@@ -107,7 +84,7 @@ export default function Home() {
   const { products, config } = useShop();
   const { t } = useTranslation();
   const by = (s) => products.find((p) => p.slug === s);
-  const others = products.filter((p) => !['the-romantic', 'the-outlaw'].includes(p.slug));
+  const others = products.filter((p) => !['the-romantic', 'the-outlaw'].includes(p.slug) && !p.variantOf);
   const free = config?.shipping?.freeThreshold;
 
   return (
@@ -127,11 +104,8 @@ export default function Home() {
       </section>
 
       <Star p={by('the-outlaw')} />
-      <Detail p={by('the-romantic')} />
 
       <Rack products={products} />
-      <Looks looks={config?.looks} products={products} />
-      <GlassLens products={products} />
       <CreateYours custom={config?.custom} />
 
       <div className="grid-2">
@@ -142,7 +116,6 @@ export default function Home() {
               <p className="lead">{p.tagline}</p>
               <div className="cta-row">
                 <Link className="link" to={`/jockey/${p.slug}`}>{t('home.moreInfo')}</Link>
-                <Link className="link" to={`/jockey/${p.slug}`}>{t('home.buy')}</Link>
               </div>
             </Reveal>
             <div className="tile-media"><Link to={`/jockey/${p.slug}`}><img src={p.images[0]} alt={`Jockey ${p.name}`} loading="lazy" /></Link></div>
@@ -173,7 +146,7 @@ export default function Home() {
         <Reveal className="benefit" delay={240}><Gift /><h3>{config?.promo?.enabled ? t('home.benefitPromoTitle', { pct: config.promo.percent, min: config.promo.minQty }) : t('home.benefitGiftTitle')}</h3><p>{config?.promo?.enabled ? t('home.benefitPromoDesc') : t('home.benefitGiftDesc')}</p></Reveal>
       </section>
 
-      <section className="manifesto">
+      <section className="manifesto" id="our-spirit">
         <Reveal>
           <span className="brand-word">{t('home.spiritWord')}</span>
           <p className="big" dangerouslySetInnerHTML={{ __html: t('home.spiritBig') }} />
