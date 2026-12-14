@@ -15,8 +15,10 @@ function LangToggle() {
       className="icon-btn lang-btn"
       onClick={() => i18n.changeLanguage(isEn ? 'es' : 'en')}
       aria-label={isEn ? 'Cambiar a español' : 'Switch to English'}
+      title={isEn ? 'Cambiar a español' : 'Switch to English'}
     >
-      {isEn ? 'ES' : 'EN'}
+      <span className="lang-current">{isEn ? 'EN' : 'ES'}</span>
+      <span className="lang-other">{isEn ? 'ES' : 'EN'}</span>
     </button>
   );
 }
