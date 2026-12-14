@@ -5,9 +5,9 @@ import CapSVG from './CapSVG.jsx';
 import { customDesign } from '../three/designs.js';
 const Cap3D = lazy(() => import('../three/Cap3D.jsx'));
 import Mascot from './Mascot.jsx';
-import { ANIMALS, COLORS, VISORS, MOTIFS, THREADS, DEFAULT_DESIGN, opt, describe, embLabel } from '../config/custom.js';
+import { ANIMALS, COLORS, MOTIFS, THREADS, DEFAULT_DESIGN, opt, describe, embLabel } from '../config/custom.js';
 
-const STEPS = ['animal', 'motif', 'color', 'visor', 'thread', 'initials'];
+const STEPS = ['animal', 'motif', 'color', 'thread', 'initials'];
 const animalImg = (id) => (id === 'conejo' ? '/img/emb/rosa.webp' : `/img/emb/animal-${id}.webp`);
 
 // Palabras que Luna entiende en texto libre
@@ -16,7 +16,6 @@ const WORDS = {
   color: [['negro', /negr|black/], ['beige', /beige|arena|crema|camel/], ['cafe', /caf[eé]|marr[oó]n|chocolate|brown/], ['oliva', /verde|oliva|militar/], ['burdeo', /burde|vino|granate|rojo oscuro/], ['hueso', /blanc|hueso|marfil/], ['marino', /azul|marino|navy/], ['gris', /gris|plomo|piedra/]],
   motif: [['rosa', /rosa|flor|rom[aá]nt/], ['bandana', /bandana|pa[nñ]uelo|rebeld/], ['corona', /corona|rey|reina|realeza/], ['lentes', /lente|gafa|anteojo/], ['lazo', /lazo|mo[nñ]o|cinta/], ['gorro', /gorro|beanie|misteri/], ['trebol', /tr[eé]bol|suerte/]],
   thread: [['original', /original|como viene|igual al modelo/], ['gris', /gris|plata|plateado/], ['negro', /negr/], ['blanco', /blanc/], ['dorado', /dorad|oro|gold/]],
-  visor: [['igual', /igual|mismo|misma/], ['negro', /negr/], ['beige', /beige|arena/], ['cafe', /caf[eé]|marr[oó]n/]],
 };
 const match = (key, text) => WORDS[key].find(([, re]) => re.test(text))?.[0];
 const norm = (s) => s.toLowerCase().normalize('NFC');
@@ -25,7 +24,6 @@ const QUESTIONS = {
   animal: '¿Qué animal quieres bordado? Son los mismos de nuestra luna: elige el que te represente.',
   motif: '¡Un conejo Moon Safari! ¿Con qué accesorio? Estos son nuestros bordados reales.',
   color: 'Ahora el color de la gamuza. ¿Cuál va contigo?',
-  visor: '¿La visera del mismo color o en contraste?',
   thread: '¿Dejamos el bordado en sus colores originales o lo hacemos en otro tono de hilo?',
   initials: '¿Quieres tus iniciales bordadas al costado? Escríbelas (hasta 3 letras) o elige "Sin iniciales".',
 };
@@ -34,7 +32,6 @@ function optionsFor(step) {
   switch (step) {
     case 'animal': return ANIMALS.map((x) => ({ value: x.id, label: x.label, sub: x.desc, img: animalImg(x.id) }));
     case 'color': return COLORS.map((x) => ({ value: x.id, label: x.label, swatch: x.hex }));
-    case 'visor': return VISORS.map((x) => ({ value: x.id, label: x.label, swatch: x.hex }));
     case 'motif': return MOTIFS.map((x) => ({ value: x.id, label: x.label, sub: x.desc, img: `/img/emb/${x.id}.webp` }));
     case 'thread': return THREADS.map((x) => ({ value: x.id, label: x.label, swatch: x.hex }));
     case 'initials': return [{ value: '', label: 'Sin iniciales' }];
@@ -44,7 +41,6 @@ function optionsFor(step) {
 const REACT = {
   animal: (d) => ({ conejo: '¡Mi familia! Sabía que tenías buen gusto.', lobo: 'Un lobo… aullando a la luna. Poderoso.', pantera: 'Pantera: sigilosa y elegante.', ciervo: 'Ciervo, nobleza pura.', gorila: 'Gorila: fuerza tranquila.', leon: 'El rey de la selva. Gran elección.', aguila: 'Águila: mirada que llega lejos.', zorro: 'Zorro, astuto como tú.', serpiente: 'Serpiente… misteriosa. Me intriga.' }[d.animal]),
   color: (d) => `${opt.color(d).label}… elegante.`,
-  visor: (d) => (d.visor === 'igual' ? 'Todo del mismo tono, muy limpio.' : `Visera ${opt.visor(d).label.toLowerCase()}, buen contraste.`),
   motif: (d) => ({ rosa: 'Romántico pero salvaje. Como yo.', bandana: 'Modo rebelde activado.', corona: 'Su majestad el conejo.', lentes: 'Puro estilo.', lazo: 'Coqueto y con carácter.', gorro: 'Misterioso… me gusta.', trebol: 'Que la suerte te acompañe.' }[d.motif]),
   thread: (d) => (d.thread === 'original' ? 'Colores originales, tal como lo bordamos.' : `Hilo ${opt.thread(d).label.toLowerCase()}, va a brillar.`),
   initials: (d) => (d.initials ? `"${d.initials}" bordado al costado. Único.` : 'Sin iniciales, perfecto.'),
@@ -81,7 +77,7 @@ export default function DesignAgent() {
     document.addEventListener('keydown', k);
     if (!msgs.length) {
       say('¡Hola! Soy Luna, la conejita de Moon Safari. 🐰');
-      say('Te ayudo a crear tu propio jockey: eliges el animal, el bordado, el color y la visera, y lo ves aquí mismo. Puedes girarlo 360°.', { options: [{ value: 'go', label: '¡Diseñemos!' }, { value: 'surprise', label: 'Sorpréndeme' }, { value: 'idea:classic', label: 'Idea: Clásico Moon' }, { value: 'idea:king', label: 'Idea: Realeza' }, { value: 'idea:wolf', label: 'Idea: Lobo nocturno' }] });
+      say('Te ayudo a crear tu propio jockey: eliges el animal, el bordado, el color y el hilo, y lo ves aquí mismo. Puedes girarlo 360°.', { options: [{ value: 'go', label: '¡Diseñemos!' }, { value: 'surprise', label: 'Sorpréndeme' }, { value: 'idea:classic', label: 'Idea: Clásico Moon' }, { value: 'idea:king', label: 'Idea: Realeza' }, { value: 'idea:wolf', label: 'Idea: Lobo nocturno' }] });
     }
     return () => { document.body.style.overflow = ''; document.removeEventListener('keydown', k); };
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -134,7 +130,7 @@ export default function DesignAgent() {
   function surprise(label = 'Sorpréndeme') {
     const pick = (l) => l[Math.floor(Math.random() * l.length)].id;
     const animal = pick(ANIMALS);
-    const d = { animal, motif: animal === 'conejo' ? pick(MOTIFS) : 'solo', color: pick(COLORS), visor: Math.random() < 0.6 ? 'igual' : pick(VISORS.slice(1)), thread: Math.random() < 0.6 ? 'original' : pick(THREADS) };
+    const d = { animal, motif: animal === 'conejo' ? pick(MOTIFS) : 'solo', color: pick(COLORS), visor: 'igual', thread: Math.random() < 0.6 ? 'original' : pick(THREADS) };
     preset(d, label, `¡Mira esto! ${embLabel({ ...DEFAULT_DESIGN, ...d })} sobre ${opt.color({ ...DEFAULT_DESIGN, ...d }).label.toLowerCase()}. ¿Qué te parece?`);
   }
   function choose(o, m) {
@@ -153,7 +149,7 @@ export default function DesignAgent() {
     }
     if (step === 'summary' || m?.step === 'edit') {
       if (o.value === 'buy') { user('Agregar a la bolsa'); addCustom(design); say('¡Agregado! 🎉 Te espera en tu bolsa. Si quieres, diseñamos otro.', { options: [{ value: 'reset', label: 'Diseñar otro' }] }); setStep('after'); return; }
-      if (o.value === 'edit') { user('Cambiar algo'); say('¿Qué quieres cambiar?', { step: 'edit', options: [['animal', 'Animal'], ...((design.animal || 'conejo') === 'conejo' ? [['motif', 'Accesorio']] : []), ['color', 'Color'], ['visor', 'Visera'], ['thread', 'Hilo'], ['initials', 'Iniciales']].map(([v, l]) => ({ value: v, label: l })) }); setStep('edit'); return; }
+      if (o.value === 'edit') { user('Cambiar algo'); say('¿Qué quieres cambiar?', { step: 'edit', options: [['animal', 'Animal'], ...((design.animal || 'conejo') === 'conejo' ? [['motif', 'Accesorio']] : []), ['color', 'Color'], ['thread', 'Hilo'], ['initials', 'Iniciales']].map(([v, l]) => ({ value: v, label: l })) }); setStep('edit'); return; }
       if (o.value === 'surprise') return surprise(o.label);
       if (o.value === 'reset') return reset(o.label);
     }
@@ -172,7 +168,7 @@ export default function DesignAgent() {
     ask('animal');
   }
 
-  // Texto libre: Luna busca forma, colores, bordado, hilo, visera e iniciales en lo que escribas
+  // Texto libre: Luna busca forma, colores, bordado, hilo e iniciales en lo que escribas
   function send(e) {
     e.preventDefault();
     const raw = text.trim(); if (!raw) return;
@@ -188,11 +184,9 @@ export default function DesignAgent() {
 
     const d = { ...design }; const changed = [];
     const set = (k, v) => { if (v) { d[k] = v; changed.push(k); } };
-    const visorPart = t.match(/visera\s+([a-záéíóúñ ]+)/)?.[1];
     const hiloPart = t.match(/(?:hilo|bordad[oa] en|en hilo)\s+([a-záéíóúñ]+)/)?.[1];
-    if (visorPart) set('visor', match('visor', visorPart));
     if (hiloPart) set('thread', match('thread', hiloPart));
-    const rest = t.replace(/visera\s+[a-záéíóúñ]+/, '').replace(/(?:hilo|bordad[oa] en|en hilo)\s+[a-záéíóúñ]+/, '');
+    const rest = t.replace(/(?:hilo|bordad[oa] en|en hilo)\s+[a-záéíóúñ]+/, '');
     const an = match('animal', rest);
     if (an) { set('animal', an); if (an !== 'conejo') d.motif = 'solo'; else if (d.motif === 'solo') d.motif = 'rosa'; }
     const mo = match('motif', rest);
@@ -200,7 +194,6 @@ export default function DesignAgent() {
     const colorWord = match('color', rest);
     if (colorWord) {
       if (step === 'thread' && !hiloPart) set('thread', match('thread', rest));
-      else if (step === 'visor' && !visorPart) set('visor', match('visor', rest));
       else set('color', colorWord);
     }
     if (/dorad|oro/.test(rest) && !changed.includes('thread')) set('thread', 'dorado');
@@ -210,7 +203,7 @@ export default function DesignAgent() {
 
     user(raw);
     if (!changed.length) {
-      return say('Mmm, no te entendí del todo 🙈. Puedes tocar una opción o escribirme algo como "negro, visera beige, conejo con corona en hilo dorado".', { options: optionsFor(step), step });
+      return say('Mmm, no te entendí del todo 🙈. Puedes tocar una opción o escribirme algo como "negro, conejo con corona en hilo dorado".', { options: optionsFor(step), step });
     }
     const doneSet = new Set(done); changed.forEach((k) => doneSet.add(k));
     if (changed.includes('animal') && d.animal !== 'conejo') doneSet.add('motif');
@@ -252,7 +245,7 @@ export default function DesignAgent() {
                 <Suspense fallback={<CapSVG design={design} />}><Cap3D design={customDesign(design)} label="Tu jockey" controls={false} /></Suspense>
               </div>
               <div className="luna-specs">
-                {[['Animal', embLabel(design)], ['Color', opt.color(design).label, opt.color(design).hex], ['Visera', design.visor === 'igual' ? 'Mismo color' : opt.visor(design).label, design.visor === 'igual' ? opt.color(design).hex : opt.visor(design).hex], ['Hilo', opt.thread(design).label, opt.thread(design).hex], ['Iniciales', design.initials || '—']].map(([k, v, hex]) => (
+                {[['Animal', embLabel(design)], ['Color', opt.color(design).label, opt.color(design).hex], ['Hilo', opt.thread(design).label, opt.thread(design).hex], ['Iniciales', design.initials || '—']].map(([k, v, hex]) => (
                   <div key={k}><span>{k}</span><b>{hex && <i className="swatch" style={{ background: hex }} />}{v}</b></div>
                 ))}
               </div>
