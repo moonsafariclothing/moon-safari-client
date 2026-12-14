@@ -28,7 +28,9 @@ export default function Product() {
 
   const free = config?.shipping?.freeThreshold;
   const promo = config?.promo;
-  const related = products.filter((x) => x.id !== p.id).slice(0, 3);
+  const familia = p.variantOf || p.slug;
+  const colores = products.filter((x) => (x.variantOf || x.slug) === familia);
+  const related = products.filter((x) => (x.variantOf || x.slug) !== familia).slice(0, 3);
   const buy = () => add(p, qty);
   const zoomImgs = p.macro ? [p.macroHd || p.macro, ...p.images] : p.images;
   const focusOf = (src) => (src === (p.macroHd || p.macro) ? (p.macroFocus || { x: 0.54, y: 0.34, w: 0.41, h: 0.63 }) : (p.focus || { x: 0.5, y: 0.4, w: 0.3, h: 0.3 }));
@@ -65,7 +67,17 @@ export default function Product() {
           {promo?.enabled && <div className="promo-pill" style={{ marginTop: 12 }}>{promo.label}</div>}
 
           <div className="buy-box">
-            <div><span className="small muted">Color</span><div style={{ fontWeight: 600, marginTop: 4 }}><i className="swatch" style={{ background: p.colorHex }} />{p.color}</div></div>
+            <div><span className="small muted">Color</span><div style={{ fontWeight: 600, marginTop: 4 }}><i className="swatch" style={{ background: p.colorHex }} />{p.color}</div>
+              {colores.length > 1 && (
+                <div className="filters" role="group" aria-label="Otros colores" style={{ marginTop: 10, gap: 6 }}>
+                  {colores.map((x) => (
+                    <Link key={x.slug} to={`/jockey/${x.slug}`} className={`chip ${x.slug === p.slug ? 'on' : ''}`} aria-current={x.slug === p.slug ? 'true' : undefined}>
+                      <i className="swatch" style={{ background: x.colorHex, margin: 0 }} />{x.color}
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
             <div><span className="small muted">Talla</span><div style={{ fontWeight: 600, marginTop: 4 }}>Única · ajustable</div></div>
             <div className="buy-row">
               <div className="qty" aria-label="Cantidad">

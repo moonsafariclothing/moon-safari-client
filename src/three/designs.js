@@ -8,7 +8,6 @@ export const PRODUCT_3D = {
   'the-king': { color: '#533934', motif: 'corona' },
   'the-cool': { color: '#563c36', motif: 'lentes' },
   'the-muse': { color: '#2b2c2e', motif: 'lazo' },
-  'the-undercover': { color: '#533939', motif: 'gorro' },
   'the-wanderer': { color: '#5d5a3c', motif: 'trebol' },
 };
 

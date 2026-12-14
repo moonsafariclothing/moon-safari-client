@@ -158,7 +158,7 @@ export default function Home() {
           <Reveal><h2 className="h2">La colección. <span className="muted">Elige tu instinto.</span></h2></Reveal>
           <Link className="link" to="/tienda">Ver todo</Link>
         </div>
-        <div className="shelf">{products.map((p) => <ProductCard key={p.id} p={p} />)}</div>
+        <div className="wrap home-grid">{products.filter((p) => !p.variantOf).map((p) => <ProductCard key={p.id} p={p} />)}</div>
       </section>
 
       <section className="wrap benefits">

@@ -20,7 +20,7 @@ export function Rack({ products }) {
       </div>
       <div className="rack-stage3d">
         <Suspense fallback={<div className="cap3d-loading">Armando el perchero…</div>}>
-          <Rack3D products={products} onFront={setFp} onOpen={(p) => nav(`/jockey/${p.slug}`)} command={cmd} />
+          <Rack3D products={products.filter((p) => !p.variantOf)} onFront={setFp} onOpen={(p) => nav(`/jockey/${p.slug}`)} command={cmd} />
         </Suspense>
       </div>
       {fp && (
