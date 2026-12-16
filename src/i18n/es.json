@@ -4,8 +4,10 @@
     "menu": "Menú",
     "store": "Tienda",
     "collection": "Colección",
+    "findYourSpirit": "Find Your Spirit",
     "rabbits": "Rabbits",
     "ourSpirit": "Our Spirit",
+    "joinSafari": "Join the Safari",
     "createYours": "Haz tu diseño",
     "trackOrder": "Seguimiento",
     "bagLabel": "Bolsa, {{count}} productos"
@@ -57,8 +59,9 @@
     "heroHeadline": "Follow Your<br/>Own Path.",
     "heroLead": "No naciste para encajar.<br/>Naciste para ser tú.",
     "heroSub": "Diseños exclusivos. Personalidades únicas.",
-    "heroCta": "Descubre la colección",
-    "starEyebrow": "Producto estrella",
+    "heroCta": "Find Your Spirit",
+    "starEyebrow": "Moon Safari · Stay Wild. Love Deeply.",
+    "starHeadline": "Find Your Spirit.",
     "starLead": "Gíralo 360°. Míralo por todos lados.",
     "embroidery3d": "Bordado 3D",
     "embroidery3dDesc": "Alta densidad con volumen real, se eleva del tejido.",
@@ -318,6 +321,25 @@
     "status_entregado": "Entregado",
     "status_cancelado": "Este pedido fue cancelado.",
     "tracking": "{{carrier}} · N° seguimiento <b>{{number}}</b>"
+  },
+  "spirit": {
+    "heroEyebrow": "Our Spirit",
+    "pillar1Word": "Freedom",
+    "pillar1Body": "No naciste para encajar. Las reglas son para los que temen ser ellos mismos.",
+    "pillar2Word": "Instinct",
+    "pillar2Body": "Tu animal interior ya sabe quién eres. Escúchalo y síguelo sin miedo.",
+    "pillar3Word": "Identity",
+    "pillar3Body": "Cada bordado es una declaración. Cada jockey, una historia que solo tú puedes contar.",
+    "collageAlt": "Moon Safari — editorial"
+  },
+  "blog": {
+    "eyebrow": "Comunidad",
+    "headline": "Join the Safari.",
+    "sub": "Historias, filosofía y el mundo detrás de cada bordado. Bienvenido a la comunidad Moon Safari.",
+    "ctaHeadline": "El safari es tuyo. <span>Únete.</span>",
+    "ctaSub": "Cada jockey cuenta una historia. ¿Cuál va a ser la tuya?",
+    "ctaBtn": "Ver la colección",
+    "ctaDesign": "Haz tu diseño"
   },
   "wa": "Hola Moon Safari, quiero consultar por un jockey"
 }

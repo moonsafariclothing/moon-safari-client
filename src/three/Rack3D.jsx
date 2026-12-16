@@ -19,6 +19,14 @@ const RING_Y = 1.55;                // altura del aro
 const BTN_Y = 0.92;                 // centro del botón (punta del gancho)
 const PATCH_ASPECT = 0.080 / 0.100; // ancho/alto del parche en el modelo
 
+// Color de gamuza de cada jockey, ajustado contra las fotos reales del catálogo (tal como se ven, no el promedio en sombra)
+const RACK_COLORS = {
+  'the-romantic': '#c4a47c', 'the-king': '#e0938a', 'the-cool': '#c47a32', 'the-muse': '#272628',
+  'the-lucky': '#2a292b', 'the-undercover-negro': '#2b2b2d', 'the-outlaw': '#2b2b2d',
+  'the-undercover-oliva': '#5c5b3c', 'the-outlaw-oliva': '#5f5a3e', 'the-wanderer': '#5e5b3e',
+};
+const SAT = 1.0;                    // ajuste de saturación global (1 = tal cual)
+
 const embCache = new Map();
 function embTexture(motif) {
   if (!embCache.has(motif)) {
@@ -34,9 +42,10 @@ function embTexture(motif) {
 }
 
 // Materiales por producto: gamuza y pespunte teñidos con el color real; parche con su bordado.
-function dressCap(cap, design) {
+function dressCap(cap, design, slug) {
   const own = [];
-  const col = new THREE.Color(design.color);
+  const col = new THREE.Color(RACK_COLORS[slug] || design.color);
+  const hsl = {}; col.getHSL(hsl); col.setHSL(hsl.h, Math.min(1, hsl.s * SAT), hsl.l);
   const thread = col.clone().multiplyScalar(1.7).addScalar(0.015);
   const memo = new Map();
   cap.traverse((o) => {
@@ -46,8 +55,8 @@ function dressCap(cap, design) {
     if (!memo.has(src)) {
       let m = src;
       if (name.startsWith('Gamuza')) {
-        m = src.clone(); m.color = col.clone().multiplyScalar(0.72);
-        if ('sheenColor' in m) m.sheenColor = col.clone().multiplyScalar(1.2).addScalar(0.06);
+        m = src.clone(); m.color = col.clone();
+        if ('sheenColor' in m) { m.sheenColor = col.clone().multiplyScalar(0.9).addScalar(0.02); m.sheen = 0.35; }
       } else if (name.startsWith('Pespunte')) {
         m = src.clone(); m.color = thread.clone();
       } else if (name === 'Parche') {
@@ -75,13 +84,13 @@ export default function Rack3D({ products, onFront, onOpen, command }) {
     let renderer, alive = true;
     try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch { return; }
     renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-    renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1.0;
+    renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 0.85;   // Neutral conserva la saturación real de los colores
     el.appendChild(renderer.domElement);
     const scene = new THREE.Scene();
     const pm = new THREE.PMREMGenerator(renderer); const envTex = pm.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environment = envTex; scene.environmentIntensity = 0.5;
     const key = new THREE.DirectionalLight('#fff', 2.2); key.position.set(3, 5, 6); scene.add(key);
-    const warm = new THREE.DirectionalLight('#e9cf96', 1.2); warm.position.set(-4, 3, -4); scene.add(warm);
+    const warm = new THREE.DirectionalLight('#f1e8da', 0.8); warm.position.set(-4, 3, -4); scene.add(warm);   // contraluz casi neutro: no tiñe la gamuza
     scene.add(new THREE.HemisphereLight('#fff', '#222', 0.35));
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
     const R = 3.5;
@@ -129,7 +138,7 @@ export default function Rack3D({ products, onFront, onOpen, command }) {
         if (!baseScene || !design) return photoFallback(i);
         const cap = new THREE.Group(); cap.scale.setScalar(S); cap.rotation.x = TILT; cap.userData.slug = o.p.slug;
         const model = baseScene.clone(true); cap.add(model);
-        owned.push(...dressCap(model, design));
+        owned.push(...dressCap(model, design, o.p.slug));
         const clip = new THREE.Mesh(clipGeo, gold); clip.rotation.x = Math.PI / 2; clip.position.y = -0.0012; cap.add(clip);
         const top = new THREE.Mesh(capGeo, gold); top.scale.set(1, 0.6, 1); top.position.y = 0.0046; cap.add(top);
         o.pivot.add(cap); caps.push(cap);

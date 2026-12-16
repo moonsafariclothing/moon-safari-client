@@ -9,6 +9,8 @@ import Bag from './views/Bag.jsx';
 import Checkout from './views/Checkout.jsx';
 import Order from './views/Order.jsx';
 import { PayDemo, Track, Privacy, Terms, Rights, NotFound } from './views/Pages.jsx';
+import JoinTheSafari from './views/JoinTheSafari.jsx';
+import OurSpirit from './views/OurSpirit.jsx';
 
 const AdminApp = lazy(() => import('./views/admin/AdminApp.jsx'));
 
@@ -25,6 +27,8 @@ export default function App() {
           <Route path="checkout" element={<Checkout />} />
           <Route path="pedido/:code" element={<Order />} />
           <Route path="pago-demo/:code" element={<PayDemo />} />
+          <Route path="spirit" element={<OurSpirit />} />
+          <Route path="join" element={<JoinTheSafari />} />
           <Route path="seguimiento" element={<Track />} />
           <Route path="privacidad" element={<Privacy />} />
           <Route path="terminos" element={<Terms />} />

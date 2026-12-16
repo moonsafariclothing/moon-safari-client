@@ -5,16 +5,45 @@ import { opt } from '../config/custom.js';
 export const PRODUCT_3D = {
   'the-romantic': { color: '#b8a88d', motif: 'rosa' },
   'the-outlaw': { color: '#2f3034', motif: 'bandana' },
-  'the-king': { color: '#533934', motif: 'corona' },
-  'the-cool': { color: '#563c36', motif: 'lentes' },
+  'the-king': { color: '#d99894', motif: 'corona' },
+  'the-cool': { color: '#b97a2c', motif: 'lentes' },
   'the-muse': { color: '#2b2c2e', motif: 'lazo' },
   'the-wanderer': { color: '#5d5a3c', motif: 'trebol' },
 };
 
 // Todos los productos del catálogo muestran el visor 3D con el modelo GLB.
+// Bordado real de cada jockey, recortado de su foto frontal (scripts/emb3d.py → /img/emb3d)
+// y color de la gamuza muestreado de la misma foto.
+const EMB3D = {
+  'the-romantic': ['romantic-beige-1', '#cbb08a'],
+  'the-king': ['queen-rosa-1', '#da968d'],
+  'the-cool': ['cool-mostaza-1', '#c4923f'],
+  'the-muse': ['classy-negro-1', null],
+  'the-undercover': ['illuminati-beige-1', '#cdb28a'],
+  'the-illuminati-negro': ['illuminati-negro-1', null],
+  'the-wanderer': ['wild-oliva-1', '#3c3e25'],
+  'the-wild-negro': ['wild-negro-1', null],
+  'the-lucky': ['lucky-negro-1', null],
+  'the-undercover-negro': ['urban-negro-1', null],
+  'the-undercover-oliva': ['urban-oliva-1', '#3f4029'],
+  'the-outlaw-oliva': ['urban-bandana-oliva-1', '#434029'],
+  'the-back': ['back-negro-1', null],
+  'the-back-mostaza': ['back-mostaza-1', '#c4923f'],
+  'the-back-rosa': ['back-rosa-1', '#db8885'],
+};
+
 export function productDesign(p) {
-  const m = p?.model3d || PRODUCT_3D[p?.slug];
-  return m ?? null;
+  if (!p) return null;
+  let e = EMB3D[p.slug];
+  if (!e) {   // producto nuevo: usa su primera foto de /img/negro si tiene recorte
+    const f = (p.images || []).map((i) => i.match(/\/img\/negro\/(.+-1)\.webp$/)?.[1]).find(Boolean);
+    const hit = f && Object.values(EMB3D).find((x) => x[0] === f);
+    if (hit) e = hit;
+  }
+  if (!e) return null;
+  const [key, color] = e;
+  // color null = gamuza negra: se conserva la textura original del modelo
+  return { color, visor: color, emb: { src: `/img/emb3d/${key}.webp`, normal: `/img/emb3d/${key}_n.webp` } };
 }
 
 export function customDesign(d) {

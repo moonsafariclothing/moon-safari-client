@@ -14,9 +14,95 @@ function shadowTexture() {
   x.fillStyle = g; x.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c);
 }
 
-const Cap3D = forwardRef(function Cap3D({ autoRotate = true, dark = false, controls = true, className = '', label = 'Jockey 3D' }, ref) {
+// ── Diseño por producto: tiñe la gamuza y reemplaza el bordado del GLB ──────────────
+const EMB_W = 716, EMB_H = 1024, EMB_BOX = [44, 44, 672, 980];   // textura del bordado en el GLB
+const imgCache = new Map();
+const loadImg = (src) => {
+  if (!imgCache.has(src)) imgCache.set(src, new Promise((ok, ko) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = ko; i.src = src; }));
+  return imgCache.get(src);
+};
+const recolorCache = new Map();
+// Mantiene el grano de la gamuza (luminancia relativa, con contraste suavizado) sobre el color nuevo
+function recolorSuede(image, hex) {
+  const key = (image.src || image.currentSrc || 'img') + hex;
+  if (recolorCache.has(key)) return recolorCache.get(key);
+  const size = Math.min(1024, image.width || 1024);
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(image, 0, 0, size, size);
+  const d = x.getImageData(0, 0, size, size), px = d.data;
+  let sum = 0; for (let i = 0; i < px.length; i += 4) sum += px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11;
+  const mean = Math.max(1, sum / (px.length / 4));
+  // Compensa el tono fílmico (ACES satura y oscurece los medios): algo menos de saturación y más luz
+  const t = new THREE.Color(hex); const hsl = {}; t.getHSL(hsl);
+  t.setHSL(hsl.h, hsl.s * 0.72, Math.min(0.92, hsl.l * 1.12 + 0.22 * (1 - hsl.l) ** 3));   // los tonos oscuros (oliva) pierden más luz
+  const tr = t.r * 255, tg = t.g * 255, tb = t.b * 255;
+  for (let i = 0; i < px.length; i += 4) {
+    const l = 1 + ((px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11) / mean - 1) * 0.35;
+    px[i] = Math.min(255, tr * l); px[i + 1] = Math.min(255, tg * l); px[i + 2] = Math.min(255, tb * l);
+  }
+  x.putImageData(d, 0, 0);
+  recolorCache.set(key, c); return c;
+}
+// Encaja un recorte cualquiera (diseñador) en el área del bordado; las texturas de /img/emb3d ya vienen encajadas
+function fitEmb(img) {
+  if (img.width === EMB_W && img.height === EMB_H) return img;
+  const c = document.createElement('canvas'); c.width = EMB_W; c.height = EMB_H;
+  const bw = EMB_BOX[2] - EMB_BOX[0], bh = EMB_BOX[3] - EMB_BOX[1], k = Math.min(bw / img.width, bh / img.height);
+  const w = img.width * k, h = img.height * k;
+  c.getContext('2d').drawImage(img, EMB_BOX[0] + (bw - w) / 2, EMB_BOX[1] + (bh - h) / 2, w, h);
+  return c;
+}
+function texFrom(src, old, srgb) {
+  const t = src instanceof HTMLCanvasElement ? new THREE.CanvasTexture(src) : new THREE.Texture(src);
+  if (old) { t.wrapS = old.wrapS; t.wrapT = old.wrapT; t.repeat.copy(old.repeat); t.offset.copy(old.offset); t.channel = old.channel; t.anisotropy = old.anisotropy; }
+  t.flipY = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.needsUpdate = true;
+  return t;
+}
+async function applyDesign(model, design, isCurrent) {
+  if (!model) return;
+  const mats = {};
+  model.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) mats[m.name] = m; });
+  for (const m of Object.values(mats)) {   // guarda el estado original para poder volver
+    if (!m.userData.orig) m.userData.orig = { map: m.map, normalMap: m.normalMap, color: m.color?.clone(), alphaTest: m.alphaTest };
+  }
+  const restore = (m) => { const o = m.userData.orig; m.map = o.map; m.normalMap = o.normalMap; if (o.color) m.color.copy(o.color); if (o.sheen && m.sheenColor) m.sheenColor.copy(o.sheen); m.alphaTest = o.alphaTest; m.needsUpdate = true; };
+  const suede = { crown: mats.Gamuza_Negra_Corona, body: mats.Gamuza_Negra, visor: mats.Gamuza_Negra_Visera };
+  // Gamuza
+  for (const [part, m] of Object.entries(suede)) {
+    if (!m) continue;
+    const hex = part === 'visor' ? (design?.visor || design?.color) : design?.color;
+    if (!hex) { restore(m); continue; }
+    const base = m.userData.orig.map?.image;
+    if (base) { m.map = texFrom(recolorSuede(base, hex), m.userData.orig.map, true); m.color.set(0xffffff); }
+    if (m.sheenColor) { if (!m.userData.orig.sheen) m.userData.orig.sheen = m.sheenColor.clone(); m.sheenColor.set(hex).multiplyScalar(0.3); }
+    else m.color.set(hex);
+    m.needsUpdate = true;
+  }
+  // Pespuntes en tono de la gamuza (como en las fotos)
+  if (mats.Pespunte_Hilo) {
+    if (design?.color) { mats.Pespunte_Hilo.color.set(design.color).multiplyScalar(0.72); mats.Pespunte_Hilo.needsUpdate = true; }
+    else restore(mats.Pespunte_Hilo);
+  }
+  // Bordado
+  const emb = mats.Bordado_Conejo;
+  if (!emb) return;
+  if (!design?.emb?.src) { restore(emb); return; }
+  try {
+    const [img, nrm] = await Promise.all([loadImg(design.emb.src), design.emb.normal ? loadImg(design.emb.normal).catch(() => null) : null]);
+    if (!isCurrent()) return;
+    emb.map = texFrom(fitEmb(img), emb.userData.orig.map, true);
+    emb.normalMap = nrm ? texFrom(nrm, emb.userData.orig.normalMap, false) : null;
+    emb.alphaTest = 0.55; emb.transparent = false;
+    emb.color.setScalar(0.78);   // la foto ya trae su propia luz: evita que el bordado se vea lavado
+    emb.needsUpdate = true;
+  } catch { restore(emb); }
+}
+
+const Cap3D = forwardRef(function Cap3D({ design = null, autoRotate = true, dark = false, controls = true, className = '', label = 'Jockey 3D' }, ref) {
   const host = useRef(null);
   const st = useRef(null);
+  const designRef = useRef(design);
+  const designKey = JSON.stringify(design || null);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const { t } = useTranslation();
@@ -59,7 +145,7 @@ const Cap3D = forwardRef(function Cap3D({ autoRotate = true, dark = false, contr
       pivot, model: null, yaw: 0, pitch: 0.12, tYaw: 0, tPitch: 0.12, vYaw: 0, vPitch: 0,
       dist: 5.3, tDist: 5.3, base: 5.3,
       drag: false, last: null, pts: new Map(), pinch: 0, d0: 6, idle: 0,
-      hover: false, hYaw: null, visible: true, auto: autoRotate, zoomed: false,
+      hover: false, hYaw: null, visible: true, auto: autoRotate, zoomed: false, designVer: 0,
     };
 
     const fit = () => {
@@ -90,8 +176,8 @@ const Cap3D = forwardRef(function Cap3D({ autoRotate = true, dark = false, contr
         }
       });
       s.model = model;
-      pivot.add(model);
-      setReady(true);
+      const v = ++s.designVer;
+      applyDesign(model, designRef.current, () => v === s.designVer).finally(() => { pivot.add(model); setReady(true); });
     }, undefined, () => setFailed(true));
 
     let raf, prev = performance.now();
@@ -171,6 +257,13 @@ const Cap3D = forwardRef(function Cap3D({ autoRotate = true, dark = false, contr
   }, [dark]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { if (st.current) st.current.auto = autoRotate; }, [autoRotate]);
+  // Cambio de diseño (otro color del mismo jockey, o el diseñador) sin recargar el modelo
+  useEffect(() => {
+    designRef.current = design;
+    const s = st.current; if (!s?.model) return;
+    const v = ++s.designVer;
+    applyDesign(s.model, design, () => v === s.designVer);
+  }, [designKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const goto = (yawOff, pitch, dist) => {
     const s = st.current; if (!s) return;

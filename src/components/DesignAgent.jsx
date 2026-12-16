@@ -65,8 +65,7 @@ export default function DesignAgent() {
   useEffect(() => {
     const h = () => setOpen(true);
     window.addEventListener('ms:designer', h);
-    const t = setTimeout(() => { if (!storage.get('ms_luna_seen', false)) setTeaser(true); }, 6000);
-    return () => { window.removeEventListener('ms:designer', h); clearTimeout(t); };
+    return () => window.removeEventListener('ms:designer', h);
   }, []);
   useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight, behavior: 'smooth' }); }, [msgs, typing]);
   useEffect(() => {
@@ -219,20 +218,7 @@ export default function DesignAgent() {
 
   return (
     <>
-      {!open && (
-        <div className="luna-launch">
-          {teaser && (
-            <div className="luna-teaser" role="status">
-              <button className="luna-teaser-x" aria-label="Cerrar" onClick={() => { setTeaser(false); storage.set('ms_luna_seen', true); }}>×</button>
-              <b>¿Creamos tu jockey?</b><span>Elige tu animal, color y bordado, y míralo girar 360°.</span>
-            </div>
-          )}
-          <button className="luna-btn" onClick={() => setOpen(true)} aria-label="Crea tu jockey con Luna">
-            <Mascot size={58} />
-          </button>
-        </div>
-      )}
-
+      {/* Botón flotante de Luna retirado (dic 2026): el diseñador se abre desde "Haz tu diseño" en el menú. */}
       {open && (
         <div className="luna-scrim" onClick={() => setOpen(false)}>
           <div className="luna" role="dialog" aria-modal="true" aria-label="Crea tu jockey con Luna" onClick={(e) => e.stopPropagation()}>

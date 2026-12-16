@@ -7,7 +7,14 @@ import { useEffect as useEff, useState as useSt } from 'react';
 
 const COLOR_EN = { 'Negro': 'Black', 'Café': 'Brown', 'Beige arena': 'Sand beige', 'Verde oliva': 'Olive green', 'Mostaza': 'Mustard', 'Crema': 'Cream', 'Rosa': 'Pink', 'Blanco': 'White', 'Marino': 'Navy' };
 const TAGLINE_EN = {
-  'Ama sin miedo.': 'Love fearlessly.',
+  'Ama sin miedo.': 'Love without fear.',
+  'Conoce tu valor.': 'Know your worth.',
+  'El estilo no se fuerza, nace contigo.': 'Style isn\u2019t forced. It comes naturally.',
+  'Nacido para destacar, no para encajar.': 'Born to stand out, not to fit in.',
+  'La ciudad es tu territorio.': 'The city is your territory.',
+  'Elegancia con alma rebelde.': 'Elegance with a rebellious soul.',
+  'Más allá de lo visible.': 'Beyond what meets the eye.',
+  'Sigue tu propio camino.': 'Follow your own path.',
   'Nunca sigas a la multitud.': 'Never follow the crowd.',
   'Domina tu territorio.': 'Own your territory.',
   'No necesitas llamar la atención cuando tienes actitud.': 'You don\'t need to stand out when you have attitude.',

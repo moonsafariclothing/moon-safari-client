@@ -4,8 +4,10 @@
     "menu": "Menu",
     "store": "Store",
     "collection": "Collection",
+    "findYourSpirit": "Find Your Spirit",
     "rabbits": "Rabbits",
     "ourSpirit": "Our Spirit",
+    "joinSafari": "Join the Safari",
     "createYours": "Design Yours",
     "trackOrder": "Track order",
     "bagLabel": "Bag, {{count}} items"
@@ -57,8 +59,9 @@
     "heroHeadline": "Follow Your<br/>Own Path.",
     "heroLead": "You weren't born to fit in.<br/>You were born to be you.",
     "heroSub": "Exclusive designs. Unique personalities.",
-    "heroCta": "Discover the collection",
-    "starEyebrow": "Featured product",
+    "heroCta": "Find Your Spirit",
+    "starEyebrow": "Moon Safari · Stay Wild. Love Deeply.",
+    "starHeadline": "Find Your Spirit.",
     "starLead": "Rotate 360°. See it from every angle.",
     "embroidery3d": "3D Embroidery",
     "embroidery3dDesc": "High density with real volume — rises off the fabric.",
@@ -318,6 +321,25 @@
     "status_entregado": "Delivered",
     "status_cancelado": "This order was cancelled.",
     "tracking": "{{carrier}} · Tracking # <b>{{number}}</b>"
+  },
+  "spirit": {
+    "heroEyebrow": "Our Spirit",
+    "pillar1Word": "Freedom",
+    "pillar1Body": "You were not born to fit in. Rules are for those who are afraid to be themselves.",
+    "pillar2Word": "Instinct",
+    "pillar2Body": "Your inner animal already knows who you are. Listen to it. Follow it fearlessly.",
+    "pillar3Word": "Identity",
+    "pillar3Body": "Every embroidery is a statement. Every cap, a story that only you can tell.",
+    "collageAlt": "Moon Safari — editorial"
+  },
+  "blog": {
+    "eyebrow": "Community",
+    "headline": "Join the Safari.",
+    "sub": "Stories, philosophy and the world behind every stitch. Welcome to the Moon Safari community.",
+    "ctaHeadline": "The safari is yours. <span>Join us.</span>",
+    "ctaSub": "Every cap tells a story. What's going to be yours?",
+    "ctaBtn": "View collection",
+    "ctaDesign": "Design yours"
   },
   "wa": "Hi Moon Safari, I'd like to ask about a cap"
 }

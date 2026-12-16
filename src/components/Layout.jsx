@@ -27,7 +27,7 @@ function CollectionDropdown() {
   const [open, setOpen] = useState(false);
   return (
     <div className="nav-dropdown" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
-      <button className="nav-dropdown-btn" aria-haspopup="true" aria-expanded={open}>{t('nav.collection')} <span className="nav-chevron">▾</span></button>
+      <button className="nav-dropdown-btn" aria-haspopup="true" aria-expanded={open}>{t('nav.findYourSpirit')} <span className="nav-chevron">▾</span></button>
       {open && (
         <div className="nav-dropdown-menu">
           <NavLink to="/tienda" onClick={() => setOpen(false)}>{t('nav.rabbits')}</NavLink>
@@ -51,7 +51,8 @@ function Nav() {
           <Link to="/" className="nav-logo" aria-label="Moon Safari, inicio">MOON SAFARI</Link>
           <nav className="nav-links" aria-label="Principal">
             <CollectionDropdown />
-            <NavLink to="/#our-spirit" onClick={(e) => { e.preventDefault(); document.getElementById('our-spirit')?.scrollIntoView({ behavior: 'smooth' }); window.location.pathname !== '/' && (window.location.href = '/#our-spirit'); }}>{t('nav.ourSpirit')}</NavLink>
+            <NavLink to="/spirit">{t('nav.ourSpirit')}</NavLink>
+            <NavLink to="/join">{t('nav.joinSafari')}</NavLink>
             <button className="nav-create" onClick={() => window.dispatchEvent(new Event('ms:designer'))}>{t('nav.createYours')}</button>
             <NavLink to="/seguimiento">{t('nav.trackOrder')}</NavLink>
           </nav>
@@ -66,7 +67,8 @@ function Nav() {
       {open && (
         <nav className="mobile-menu" aria-label={t('nav.menu')}>
           <Link to="/tienda">{t('nav.rabbits')}</Link>
-          <Link to="/#our-spirit" onClick={() => { setOpen(false); setTimeout(() => document.getElementById('our-spirit')?.scrollIntoView({ behavior: 'smooth' }), 50); }}>{t('nav.ourSpirit')}</Link>
+          <Link to="/spirit" onClick={() => setOpen(false)}>{t('nav.ourSpirit')}</Link>
+          <Link to="/join" onClick={() => setOpen(false)}>{t('nav.joinSafari')}</Link>
           <button className="mobile-create" onClick={() => { setOpen(false); window.dispatchEvent(new Event('ms:designer')); }}>{t('nav.createYours')}</button>
           <Link to="/seguimiento">{t('nav.trackOrder')}</Link>
           <LangToggle />

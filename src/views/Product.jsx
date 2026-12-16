@@ -6,7 +6,14 @@ import { api, clp } from '../lib/api.js';
 import { ProductCard, Reveal } from '../components/UI.jsx';
 const COLOR_EN = { 'Negro': 'Black', 'Café': 'Brown', 'Beige arena': 'Sand beige', 'Verde oliva': 'Olive green', 'Mostaza': 'Mustard', 'Crema': 'Cream', 'Rosa': 'Pink', 'Blanco': 'White', 'Marino': 'Navy' };
 const TAGLINE_EN = {
-  'Ama sin miedo.': 'Love fearlessly.',
+  'Ama sin miedo.': 'Love without fear.',
+  'Conoce tu valor.': 'Know your worth.',
+  'El estilo no se fuerza, nace contigo.': 'Style isn\u2019t forced. It comes naturally.',
+  'Nacido para destacar, no para encajar.': 'Born to stand out, not to fit in.',
+  'La ciudad es tu territorio.': 'The city is your territory.',
+  'Elegancia con alma rebelde.': 'Elegance with a rebellious soul.',
+  'Más allá de lo visible.': 'Beyond what meets the eye.',
+  'Sigue tu propio camino.': 'Follow your own path.',
   'Nunca sigas a la multitud.': 'Never follow the crowd.',
   'Domina tu territorio.': 'Own your territory.',
   'No necesitas llamar la atención cuando tienes actitud.': 'You don\'t need to stand out when you have attitude.',
@@ -20,6 +27,7 @@ const TAGLINE_EN = {
 const translateColor = (color, lang) => lang?.startsWith('en') ? (COLOR_EN[color] ?? color) : color;
 const translateTagline = (tagline, lang) => lang?.startsWith('en') ? (TAGLINE_EN[tagline] ?? tagline) : tagline;
 import { Truck, Lock, Store, Return } from '../components/Icons.jsx';
+import { characterFor } from '../lib/characters.js';
 import { lazy, Suspense } from 'react';
 import { Spin, Loupe, Zoomer } from '../components/Showcase.jsx';
 import { productDesign } from '../three/designs.js';
@@ -116,7 +124,17 @@ export default function Product() {
             </ul>
           </div>
 
-          <p style={{ color: 'var(--ink-2)' }}>{p.story}</p>
+          {(() => {
+            const ch = characterFor(p);
+            const story = i18n.language?.startsWith('en') && ch ? ch.en.body : p.story;
+            return (
+              <div className="product-story">
+                {ch && <span className="product-story-num">{String(ch.n).padStart(2, '0')} · {ch.name}</span>}
+                <p>{story}</p>
+                {ch && <p className="product-story-motto">{ch.motto}</p>}
+              </div>
+            );
+          })()}
           <details className="acc" open><summary>{t('product.detailsAccordion')}</summary><ul>{[1,2,3,4,5].map((n) => <li key={n}>{t(`product.detail${n}`)}</li>)}</ul></details>
           <details className="acc"><summary>{t('product.shippingAccordion')}</summary><ul><li>{t('product.shipping1')}</li><li>{t('product.shipping2')}</li><li>{t('product.shipping3')}</li></ul></details>
           <details className="acc"><summary>{t('product.careAccordion')}</summary><ul><li>{t('product.care1')}</li><li>{t('product.care2')}</li><li>{t('product.care3')}</li></ul></details>
