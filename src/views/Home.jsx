@@ -121,7 +121,7 @@ function CreateYours({ custom }) {
         <div className="create-caps" onClick={open} role="button" tabIndex={0} aria-label={t('home.createBtn')}>
           <Snap design={{ animal: 'leon', motif: 'solo', color: 'cafe', visor: 'igual', thread: 'dorado', initials: '' }} />
           <Snap design={{ animal: 'conejo', motif: 'rosa', color: 'hueso', visor: 'igual', thread: 'original', initials: 'MS' }} />
-          <Snap design={{ animal: 'lobo', motif: 'solo', color: 'marino', visor: 'negro', thread: 'gris', initials: '' }} />
+          <Snap design={{ animal: 'conejo', motif: 'corona', color: 'marino', visor: 'negro', thread: 'gris', initials: '' }} />
         </div>
       </div>
     </section>
@@ -132,7 +132,6 @@ export default function Home() {
   const { products, config } = useShop();
   const { t } = useTranslation();
   const by = (s) => products.find((p) => p.slug === s);
-  const others = products.filter((p) => p.slug !== 'the-romantic' && !p.variantOf);
   const free = config?.shipping?.freeThreshold;
 
   return (
@@ -144,9 +143,6 @@ export default function Home() {
             <h1 className="display" dangerouslySetInnerHTML={{ __html: t('home.heroHeadline') }} />
             <p className="lead" dangerouslySetInnerHTML={{ __html: t('home.heroLead') }} />
             <p style={{ color: '#f5f5f7', marginBottom: 32 }}>{t('home.heroSub')}</p>
-            <div className="cta-row">
-              <Link className="btn btn-light btn-lg" to="/tienda">{t('home.heroCta')}</Link>
-            </div>
           </Reveal>
         </div>
       </section>
@@ -156,36 +152,7 @@ export default function Home() {
       <Rack products={products} />
       <CreateYours custom={config?.custom} />
 
-      <div className="grid-2">
-        {others.slice(0, 3).map((p, i) => (
-          <section key={p.id} className={`tile ${i % 3 === 0 ? 'soft' : i % 3 === 1 ? 'dark' : 'light'}`}>
-            <Reveal>
-              <h2 className="h2">{p.name}</h2>
-              <p className="lead">{p.tagline}</p>
-              <div className="cta-row">
-                <Link className="link" to={`/jockey/${p.slug}`}>{t('home.moreInfo')}</Link>
-              </div>
-            </Reveal>
-            <div className="tile-media"><Link to={`/jockey/${p.slug}`}><img src={p.images[0]} alt={`Jockey ${p.name}`} loading="lazy" /></Link></div>
-          </section>
-        ))}
-        <section className="tile light">
-          <Reveal>
-            <h2 className="h2">{t('home.shopAll')}</h2>
-            <p className="lead">{t('home.shopAllLead')}</p>
-            <div className="cta-row"><Link className="link" to="/tienda">{t('home.viewAll')}</Link></div>
-          </Reveal>
-          <div className="tile-media"><Link to="/tienda"><img src="/img/negro/urban-bandana-oliva-1.webp" alt="Colección Moon Safari" loading="lazy" /></Link></div>
-        </section>
-      </div>
-
-      <section className="shelf-sec" id="coleccion">
-        <div className="wrap shelf-head">
-          <Reveal><h2 className="h2" dangerouslySetInnerHTML={{ __html: t('home.collectionTitle') }} /></Reveal>
-          <Link className="link" to="/tienda">{t('home.viewAllLink')}</Link>
-        </div>
-        <div className="wrap home-grid">{products.filter((p) => !p.variantOf).map((p) => <ProductCard key={p.id} p={p} />)}</div>
-      </section>
+      {/* La colección se recorre desde un solo lugar: la tienda (The Collections en el menú) */}
 
       <section className="wrap benefits">
         <Reveal className="benefit"><Truck /><h3>{t('home.benefitShippingTitle')}</h3><p>{free ? t('home.benefitShippingFree', { price: clp(free) }) : t('home.benefitShippingCourier')}</p></Reveal>

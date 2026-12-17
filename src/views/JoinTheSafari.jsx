@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Reveal } from '../components/UI.jsx';
+import { CHARACTERS } from '../lib/characters.js';
 
 /* Respaldo de la versión anterior: /_respaldo-join-2026-12/JoinTheSafari.jsx */
 
@@ -48,8 +49,8 @@ const POSTS = [
     img: '/img/catalogo/wild-negro-1.webp',
     cat: 'inspiration',
     category: { es: 'Inspiración', en: 'Inspiration' },
-    title: { es: '¿Qué animal eres tú?', en: 'Which animal are you?' },
-    excerpt: { es: 'El conejo que ama. El lobo que ruge en silencio. El León que reina. Cada animal de Moon Safari es un arquetipo — ¿cuál te llama?', en: 'The rabbit who loves. The wolf who roars in silence. The lion who reigns. Each Moon Safari animal is an archetype — which one calls to you?' },
+    title: { es: '¿Qué personaje eres tú?', en: 'Which character are you?' },
+    excerpt: { es: 'El que ama sin miedo. La que conoce su valor. El que sigue su propio camino. Cada personaje de Moon Safari es un arquetipo — ¿cuál te llama?', en: 'The one who loves without fear. The one who knows her worth. The one who follows his own path. Each Moon Safari character is an archetype — which one calls to you?' },
     date: { es: 'Octubre 2026', en: 'October 2026' },
     read: 3,
     cta: { label: { es: 'Descúbrelo', en: 'Find out' }, href: '#arquetipos' },
@@ -71,7 +72,7 @@ const POSTS = [
     cat: 'origin',
     category: { es: 'Origen', en: 'Origin' },
     title: { es: 'Hecho con intención, despachado con amor', en: 'Made with intention, shipped with love' },
-    excerpt: { es: 'Cada jockey Moon Safari pasa por nuestras manos antes de llegar a las tuyas. Producción a pedido, sin excedentes, con la calidad como única velocidad posible.', en: 'Every Moon Safari cap passes through our hands before it reaches yours. Made-to-order production, no excess, with quality as the only possible speed.' },
+    excerpt: { es: 'Cada jockey Moon Safari pasa por nuestras manos antes de llegar a las tuyas. Cada detalle se revisa con calma, con la calidad como única velocidad posible.', en: 'Every Moon Safari cap passes through our hands before it reaches yours. Made-to-order production, no excess, with quality as the only possible speed.' },
     date: { es: 'Agosto 2026', en: 'August 2026' },
     read: 3,
     cta: { label: { es: 'Sigue tu pedido', en: 'Track your order' }, to: '/seguimiento' },
@@ -93,32 +94,20 @@ const TAGLINES = {
   en: ['Stay Wild', 'Love fearlessly', 'Never follow the crowd', 'Born to reign', 'Born to be free', 'Luck is built'],
 };
 
-const ANIMALS = [
-  { id: 'conejo', es: ['El Conejo', 'Ama sin miedo.'], en: ['The Rabbit', 'Loves fearlessly.'] },
-  { id: 'lobo', es: ['El Lobo', 'Ruge en silencio.'], en: ['The Wolf', 'Roars in silence.'] },
-  { id: 'leon', es: ['El León', 'Nació para reinar.'], en: ['The Lion', 'Born to reign.'] },
-  { id: 'aguila', es: ['El Águila', 'Mira más alto.'], en: ['The Eagle', 'Looks higher.'] },
-  { id: 'pantera', es: ['La Pantera', 'Elegancia en la sombra.'], en: ['The Panther', 'Elegance in the shadows.'] },
-  { id: 'zorro', es: ['El Zorro', 'Sigue su instinto.'], en: ['The Fox', 'Follows its instinct.'] },
-  { id: 'ciervo', es: ['El Ciervo', 'Libre por naturaleza.'], en: ['The Deer', 'Free by nature.'] },
-  { id: 'gorila', es: ['El Gorila', 'Fuerza tranquila.'], en: ['The Gorilla', 'Quiet strength.'] },
-  { id: 'serpiente', es: ['La Serpiente', 'Se transforma.'], en: ['The Snake', 'Transforms.'] },
-];
-
 const GALLERY = [2, 25, 30, 18, 33, 13, 28, 37, 20, 35];
 
 const COPY = {
   es: {
     heroEyebrow: 'Comunidad · Moon Safari',
-    stats: [['3D', 'Bordado de alta densidad'], ['1 a 1', 'Producción a pedido'], ['Chile', 'Despacho a todo el país']],
+    stats: [['3D', 'Bordado de alta densidad'], ['9', 'Personajes únicos'], ['Chile', 'Despacho a todo el país']],
     journalEyebrow: 'Diario del Safari',
     journalTitle: 'Historias detrás de cada puntada.',
     featured: 'Destacado',
     minutes: 'min de lectura',
     empty: 'Aún no hay historias en esta categoría.',
     archEyebrow: 'Arquetipos',
-    archTitle: '¿Qué animal eres tú?',
-    archSub: 'Nueve bordados, nueve maneras de moverse por el mundo. Elige el tuyo.',
+    archTitle: '¿Qué personaje eres tú?',
+    archSub: 'Nueve personajes, nueve maneras de moverse por el mundo. Elige el tuyo.',
     archCta: 'Encuentra tu jockey',
     galleryEyebrow: '#MoonSafari',
     galleryTitle: 'La tribu, en la calle.',
@@ -126,15 +115,15 @@ const COPY = {
   },
   en: {
     heroEyebrow: 'Community · Moon Safari',
-    stats: [['3D', 'High-density embroidery'], ['1 by 1', 'Made to order'], ['Chile', 'Nationwide shipping']],
+    stats: [['3D', 'High-density embroidery'], ['9', 'Unique characters'], ['Chile', 'Nationwide shipping']],
     journalEyebrow: 'Safari Journal',
     journalTitle: 'Stories behind every stitch.',
     featured: 'Featured',
     minutes: 'min read',
     empty: 'No stories in this category yet.',
     archEyebrow: 'Archetypes',
-    archTitle: 'Which animal are you?',
-    archSub: 'Nine embroideries, nine ways to move through the world. Pick yours.',
+    archTitle: 'Which character are you?',
+    archSub: 'Nine characters, nine ways to move through the world. Pick yours.',
     archCta: 'Find your cap',
     galleryEyebrow: '#MoonSafari',
     galleryTitle: 'The tribe, on the street.',
@@ -271,11 +260,11 @@ export default function JoinTheSafari() {
           </Reveal>
         </div>
         <div className="jts-arch-row">
-          {ANIMALS.map((a) => (
-            <Link key={a.id} to="/tienda" className="jts-animal">
-              <div className="jts-animal-img"><img src={`/img/emb/animal-${a.id}.webp`} alt="" loading="lazy" /></div>
-              <strong>{a[lang][0]}</strong>
-              <span>{a[lang][1]}</span>
+          {CHARACTERS.map((ch) => (
+            <Link key={ch.slug} to={`/jockey/${ch.slug}`} className="jts-animal">
+              <div className="jts-animal-img photo"><img src={ch.img} alt={`Jockey ${ch.name}`} loading="lazy" /></div>
+              <strong>{ch.name}</strong>
+              <span>{ch[lang].head}</span>
             </Link>
           ))}
         </div>

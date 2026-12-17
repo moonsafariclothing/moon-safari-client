@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useShop } from '../context/ShopContext.jsx';
@@ -25,12 +25,23 @@ function LangToggle() {
 function CollectionDropdown() {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  // Cierre con un pequeño retardo: así el mouse puede bajar al menú sin que desaparezca
+  const closeT = useRef(null);
+  const show = () => { clearTimeout(closeT.current); setOpen(true); };
+  const hide = () => { clearTimeout(closeT.current); closeT.current = setTimeout(() => setOpen(false), 250); };
+  useEffect(() => () => clearTimeout(closeT.current), []);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e) => { if (!e.target.closest?.('.nav-dropdown')) setOpen(false); };
+    document.addEventListener('pointerdown', away); return () => document.removeEventListener('pointerdown', away);
+  }, [open]);
   return (
-    <div className="nav-dropdown" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
-      <button className="nav-dropdown-btn" aria-haspopup="true" aria-expanded={open}>{t('nav.findYourSpirit')} <span className="nav-chevron">▾</span></button>
+    <div className="nav-dropdown" onMouseEnter={show} onMouseLeave={hide}>
+      <button className="nav-dropdown-btn" aria-haspopup="true" aria-expanded={open} onClick={show}>{t('nav.findYourSpirit')} <span className="nav-chevron">▾</span></button>
       {open && (
         <div className="nav-dropdown-menu">
-          <NavLink to="/tienda" onClick={() => setOpen(false)}>{t('nav.rabbits')}</NavLink>
+          {/* Por ahora solo The Collections; los animales (COLLECTIONS en config/custom.js) se mostrarán aquí cuando haya más de uno */}
+          <NavLink to="/tienda" onClick={() => setOpen(false)}>{t('nav.collections')}</NavLink>
         </div>
       )}
     </div>
@@ -66,7 +77,8 @@ function Nav() {
       </header>
       {open && (
         <nav className="mobile-menu" aria-label={t('nav.menu')}>
-          <Link to="/tienda">{t('nav.rabbits')}</Link>
+          <span className="mobile-group">{t('nav.findYourSpirit')}</span>
+          <Link className="mobile-sub" to="/tienda">{t('nav.collections')}</Link>
           <Link to="/spirit" onClick={() => setOpen(false)}>{t('nav.ourSpirit')}</Link>
           <Link to="/join" onClick={() => setOpen(false)}>{t('nav.joinSafari')}</Link>
           <button className="mobile-create" onClick={() => { setOpen(false); window.dispatchEvent(new Event('ms:designer')); }}>{t('nav.createYours')}</button>

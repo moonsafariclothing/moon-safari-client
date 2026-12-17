@@ -52,6 +52,23 @@ function fitEmb(img) {
   c.getContext('2d').drawImage(img, EMB_BOX[0] + (bw - w) / 2, EMB_BOX[1] + (bh - h) / 2, w, h);
   return c;
 }
+// Hilo de color: reemplaza el color del bordado conservando sus luces y sombras (puntadas)
+function tintThread(src, hex) {
+  const w = src.width, h = src.height;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(src, 0, 0);
+  const d = x.getImageData(0, 0, w, h), px = d.data;
+  let sum = 0, n = 0;
+  for (let i = 0; i < px.length; i += 4) if (px[i + 3] > 128) { sum += px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11; n++; }
+  const mean = Math.max(1, sum / Math.max(1, n));
+  const t = new THREE.Color(hex); const tr = t.r * 255, tg = t.g * 255, tb = t.b * 255;
+  for (let i = 0; i < px.length; i += 4) {
+    if (!px[i + 3]) continue;
+    const l = 0.55 + 0.45 * ((px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11) / mean);
+    px[i] = Math.min(255, tr * l); px[i + 1] = Math.min(255, tg * l); px[i + 2] = Math.min(255, tb * l);
+  }
+  x.putImageData(d, 0, 0); return c;
+}
 function texFrom(src, old, srgb) {
   const t = src instanceof HTMLCanvasElement ? new THREE.CanvasTexture(src) : new THREE.Texture(src);
   if (old) { t.wrapS = old.wrapS; t.wrapT = old.wrapT; t.repeat.copy(old.repeat); t.offset.copy(old.offset); t.channel = old.channel; t.anisotropy = old.anisotropy; }
@@ -90,7 +107,8 @@ async function applyDesign(model, design, isCurrent) {
   try {
     const [img, nrm] = await Promise.all([loadImg(design.emb.src), design.emb.normal ? loadImg(design.emb.normal).catch(() => null) : null]);
     if (!isCurrent()) return;
-    emb.map = texFrom(fitEmb(img), emb.userData.orig.map, true);
+    const fitted = fitEmb(img);
+    emb.map = texFrom(design.thread ? tintThread(fitted, design.thread) : fitted, emb.userData.orig.map, true);
     emb.normalMap = nrm ? texFrom(nrm, emb.userData.orig.normalMap, false) : null;
     emb.alphaTest = 0.55; emb.transparent = false;
     emb.color.setScalar(0.78);   // la foto ya trae su propia luz: evita que el bordado se vea lavado

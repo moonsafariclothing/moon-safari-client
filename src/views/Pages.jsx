@@ -85,8 +85,8 @@ export function Terms() {
       <h1>Envíos, cambios y devoluciones</h1>
       <h2>Despacho</h2>
       <ul>
-        <li><b>Santiago:</b> envío propio por comuna, 24 a 48 horas hábiles desde la confirmación del pago.</li>
-        <li><b>Regiones:</b> courier a domicilio ({s?.carriers?.join(', ') || 'Starken, Chilexpress o Blue Express'}), 2 a 5 días hábiles.</li>
+        <li><b>Plazo:</b> 10 días hábiles desde la confirmación del pago, a todo Chile.</li>
+        <li><b>Envío:</b> courier a domicilio ({s?.carriers?.join(', ') || 'Starken, Chilexpress o Blue Express'}).</li>
         {s?.pickup && <li><b>Retiro en tienda:</b> {s.pickup.address}. {s.pickup.hours}.</li>}
         {s?.freeThreshold > 0 && <li><b>Envío gratis</b> en compras sobre {clp(s.freeThreshold)}.</li>}
         <li>Al despachar te enviamos el número de seguimiento por correo. También puedes revisar tu pedido en <Link to="/seguimiento">Seguimiento</Link>.</li>

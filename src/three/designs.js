@@ -51,9 +51,9 @@ export function customDesign(d) {
   const visor = d.visor === 'igual' ? color : opt.visor(d).hex;
   const animal = d.animal || 'conejo';
   const thread = d.thread === 'original' ? null : opt.thread(d).hex;
-  const emb = animal === 'conejo'
-    ? { src: `/img/emb/${d.motif && d.motif !== 'solo' ? d.motif : 'rosa'}.webp`, kind: 'patch' }
-    : { src: `/img/emb/animal-${animal}.webp`, kind: 'patch' };
+  // Texturas con relieve generadas por scripts/motifs3d.py (mismo recorte que img/emb, ya encajado en el parche)
+  const key = animal === 'conejo' ? (d.motif && d.motif !== 'solo' ? d.motif : 'rosa') : `animal-${animal}`;
+  const emb = { src: `/img/emb3d/motif-${key}.webp`, normal: `/img/emb3d/motif-${key}_n.webp`, kind: 'patch' };
   // negro + bandana + hilo original = exactamente The Outlaw fotografiado
   const original = animal === 'conejo' && d.motif === 'bandana' && d.color === 'negro' && d.visor === 'igual' && !thread && !d.initials;
   return { color, visor, emb, thread, initials: d.initials || '', original };

@@ -5,14 +5,14 @@ import CapSVG from './CapSVG.jsx';
 import { customDesign } from '../three/designs.js';
 const Cap3D = lazy(() => import('../three/Cap3D.jsx'));
 import Mascot from './Mascot.jsx';
-import { ANIMALS, COLORS, MOTIFS, THREADS, DEFAULT_DESIGN, opt, describe, embLabel } from '../config/custom.js';
+import { ANIMALS_ACTIVE as ANIMALS, COLORS, MOTIFS, THREADS, DEFAULT_DESIGN, opt, describe, embLabel } from '../config/custom.js';
 
 const STEPS = ['animal', 'motif', 'color', 'thread', 'initials'];
 const animalImg = (id) => (id === 'conejo' ? '/img/emb/rosa.webp' : `/img/emb/animal-${id}.webp`);
 
 // Palabras que Luna entiende en texto libre
 const WORDS = {
-  animal: [['conejo', /conej|liebre/], ['lobo', /lobo/], ['pantera', /pantera|puma|jaguar|felino/], ['ciervo', /ciervo|venado|reno/], ['gorila', /gorila|mono|simio/], ['leon', /le[oó]n/], ['aguila', /[aá]guila|halc[oó]n|ave/], ['zorro', /zorr/], ['serpiente', /serpiente|cobra|v[ií]bora/]],
+  animal: [['conejo', /conej|liebre/], ['pantera', /pantera|puma|jaguar|felino/], ['ciervo', /ciervo|venado|reno/], ['gorila', /gorila|mono|simio/], ['leon', /le[oó]n/], ['aguila', /[aá]guila|halc[oó]n|ave/], ['zorro', /zorr/], ['serpiente', /serpiente|cobra|v[ií]bora/]],
   color: [['negro', /negr|black/], ['beige', /beige|arena|crema|camel/], ['cafe', /caf[eé]|marr[oó]n|chocolate|brown/], ['oliva', /verde|oliva|militar/], ['burdeo', /burde|vino|granate|rojo oscuro/], ['hueso', /blanc|hueso|marfil/], ['marino', /azul|marino|navy/], ['gris', /gris|plomo|piedra/]],
   motif: [['rosa', /rosa|flor|rom[aá]nt/], ['bandana', /bandana|pa[nñ]uelo|rebeld/], ['corona', /corona|rey|reina|realeza/], ['lentes', /lente|gafa|anteojo/], ['lazo', /lazo|mo[nñ]o|cinta/], ['gorro', /gorro|beanie|misteri/], ['trebol', /tr[eé]bol|suerte/]],
   thread: [['original', /original|como viene|igual al modelo/], ['gris', /gris|plata|plateado/], ['negro', /negr/], ['blanco', /blanc/], ['dorado', /dorad|oro|gold/]],
@@ -76,7 +76,7 @@ export default function DesignAgent() {
     document.addEventListener('keydown', k);
     if (!msgs.length) {
       say('¡Hola! Soy Luna, la conejita de Moon Safari. 🐰');
-      say('Te ayudo a crear tu propio jockey: eliges el animal, el bordado, el color y el hilo, y lo ves aquí mismo. Puedes girarlo 360°.', { options: [{ value: 'go', label: '¡Diseñemos!' }, { value: 'surprise', label: 'Sorpréndeme' }, { value: 'idea:classic', label: 'Idea: Clásico Moon' }, { value: 'idea:king', label: 'Idea: Realeza' }, { value: 'idea:wolf', label: 'Idea: Lobo nocturno' }] });
+      say('Te ayudo a crear tu propio jockey: eliges el animal, el bordado, el color y el hilo, y lo ves aquí mismo. Puedes girarlo 360°.', { options: [{ value: 'go', label: '¡Diseñemos!' }, { value: 'surprise', label: 'Sorpréndeme' }, { value: 'idea:classic', label: 'Idea: Clásico Moon' }, { value: 'idea:king', label: 'Idea: Realeza' }, { value: 'idea:wolf', label: 'Idea: Urbano nocturno' }] });
     }
     return () => { document.body.style.overflow = ''; document.removeEventListener('keydown', k); };
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -103,7 +103,7 @@ export default function DesignAgent() {
   function summary(d = design) {
     setStep('summary');
     say(`¡Listo! Tu jockey: ${describe(d)}.`);
-    say(`Lo fabricamos a pedido para ti${custom?.leadTime ? ` en ${custom.leadTime}` : ''}. Precio: ${clp(custom?.price)}.`, {
+    say(`Queda listo para ti${custom?.leadTime ? ` en ${custom.leadTime}` : ''}. Precio: ${clp(custom?.price)}.`, {
       options: [{ value: 'buy', label: 'Agregar a la bolsa', primary: true }, { value: 'edit', label: 'Cambiar algo' }, { value: 'surprise', label: 'Otra idea' }, { value: 'reset', label: 'Empezar de nuevo' }],
     });
   }
@@ -136,7 +136,7 @@ export default function DesignAgent() {
     if (o.value === 'surprise') return surprise(o.label);
     if (o.value === 'idea:classic') return preset({ animal: 'conejo', motif: 'rosa', color: 'beige', visor: 'igual', thread: 'original' }, o.label, 'El clásico: conejo con rosa sobre beige arena. Romántico y salvaje.');
     if (o.value === 'idea:king') return preset({ animal: 'leon', motif: 'solo', color: 'cafe', visor: 'igual', thread: 'dorado' }, o.label, 'Realeza: león bordado en hilo dorado sobre café.');
-    if (o.value === 'idea:wolf') return preset({ animal: 'lobo', motif: 'solo', color: 'negro', visor: 'igual', thread: 'gris' }, o.label, 'Lobo nocturno: hilo plata sobre negro profundo.');
+    if (o.value === 'idea:wolf') return preset({ animal: 'conejo', motif: 'gorro', color: 'negro', visor: 'igual', thread: 'gris' }, o.label, 'Urbano nocturno: hilo plata sobre negro profundo.');
     if (step === 'intro' || o.value === 'go') {
       user(o.label);
       if (o.value === 'help') {
@@ -177,7 +177,7 @@ export default function DesignAgent() {
     if (/sorpr|al azar|aleatori|lo que quieras/.test(t)) return surprise(raw);
     if (/hola|buenas|hey/.test(t) && t.length < 14) { user(raw); return say('¡Hola! 🐰 Cuéntame qué animal te gusta o toca una opción.', { options: optionsFor(step === 'intro' ? 'animal' : step), step: step === 'intro' ? 'animal' : step }); }
     if (/gracias/.test(t)) { user(raw); return say('¡A ti! Me encanta diseñar contigo. 💛'); }
-    if (/precio|cu[aá]nto|valor|cuesta/.test(t)) { user(raw); return say(`Cada jockey personalizado cuesta ${clp(custom?.price)} y se fabrica a pedido${custom?.leadTime ? ` en ${custom.leadTime}` : ''}.`); }
+    if (/precio|cu[aá]nto|valor|cuesta/.test(t)) { user(raw); return say(`Cada jockey personalizado cuesta ${clp(custom?.price)} y queda listo${custom?.leadTime ? ` en ${custom.leadTime}` : ''}.`); }
     if (/demora|plazo|cu[aá]ndo|tarda/.test(t)) { user(raw); return say(`Lo fabricamos para ti${custom?.leadTime ? ` en ${custom.leadTime}` : ''} y luego se despacha como cualquier pedido.`); }
     if (/comprar|agregar|bolsa|listo|me gusta/.test(t) && step !== 'intro') { user(raw); addCustom(design); setStep('after'); return say('¡Agregado a tu bolsa! 🎉 ¿Diseñamos otro?', { options: [{ value: 'reset', label: 'Diseñar otro' }] }); }
 
@@ -236,10 +236,10 @@ export default function DesignAgent() {
                 ))}
               </div>
               <div className="luna-buy">
-                <div><b>{clp(custom.price)}</b><span>Fabricado a pedido · {custom.leadTime}</span></div>
+                <div><b>{clp(custom.price)}</b><span>Listo en {custom.leadTime}</span></div>
                 <button className="btn btn-dark" onClick={() => { addCustom(design); setStep('after'); say('¡Agregado a tu bolsa! 🎉 ¿Diseñamos otro?', { options: [{ value: 'reset', label: 'Diseñar otro' }] }); }}>Agregar a la bolsa</button>
               </div>
-              <p className="luna-note">Arrastra para girar 360°. Bordados reales de nuestra colección; los animales nuevos se bordan a pedido y pueden variar levemente.</p>
+              <p className="luna-note">Arrastra para girar 360°. Bordados reales de nuestra colección; los diseños nuevos pueden variar levemente.</p>
             </div>
 
             <div className="luna-chat">

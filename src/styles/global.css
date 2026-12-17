@@ -1069,7 +1069,7 @@ img.spin-img { position: absolute; inset: 0; }
   .fys-ticker { margin-top: 40px; }
 }
 @media (prefers-reduced-motion: reduce) { .fys-ticker-track, .fys-sticker-a { animation: none; } }
-.product-story { margin: 0; }
+.product-story { margin: 18px 0 20px; }
 .product-story-num { display: block; font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #8a7346; margin-bottom: 10px; }
 .product-story p { color: var(--ink-2); margin: 0; }
 .product-story .product-story-motto { margin-top: 12px; font-family: var(--brand); font-style: italic; font-size: 21px; color: var(--ink); }
@@ -1103,4 +1103,24 @@ img.spin-img { position: absolute; inset: 0; }
   .fyp-tile { min-height: 58vw; }
   .fyp-tile-tag { flex-direction: column; gap: 2px; }
 }
+.jts-animal-img.photo { background: #000; overflow: hidden; }
+.jts-animal-img.photo img { inset: 0; width: 100%; height: 100%; object-fit: cover; filter: none; }
+.jts-animal:hover .jts-animal-img.photo img { transform: scale(1.06); }
+.mobile-menu .mobile-group { display: block; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #8a7346; padding-top: 6px; }
+.mobile-menu .mobile-sub { padding-left: 14px; }
+/* Botón de compra flotante en escritorio: aparece abajo a la derecha al bajar por la ficha */
+@media (min-width: 761px) {
+  .sticky-buy { display: flex; position: fixed; right: 24px; bottom: 24px; z-index: 55; gap: 18px; align-items: center; padding: 8px 8px 8px 22px; border-radius: 980px; background: rgba(255,255,255,.96); backdrop-filter: blur(16px); box-shadow: 0 14px 40px rgba(0,0,0,.18), 0 0 0 1px rgba(0,0,0,.06); opacity: 0; transform: translateY(24px); pointer-events: none; transition: opacity .3s, transform .35s var(--ease); }
+  .sticky-buy.on { opacity: 1; transform: none; pointer-events: auto; }
+  .sticky-buy b { font-size: 15px; }
+  .sticky-buy .btn { min-height: 46px; padding: 0 24px; }
+  .has-sticky .wa { bottom: 96px; }
+}
+.nav-dropdown-group { display: block; padding: 8px 16px 4px; font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #d6b97a; white-space: nowrap; }
+.nav-dropdown-menu .nav-dropdown-sub { padding-left: 26px; }
+.mobile-menu .mobile-subgroup { display: block; padding-left: 14px; font-size: 13px; font-weight: 600; color: #6e6e73; }
+.mobile-menu .mobile-sub { padding-left: 28px; }
+/* Puente invisible entre "Find Your Spirit" y su menú: el hover no se corta al bajar */
+.nav-dropdown-menu::before { content: ''; position: absolute; left: 0; right: 0; top: -12px; height: 12px; }
+.nav-dropdown-menu .nav-dropdown-sub { padding-top: 10px; padding-bottom: 10px; }
 

@@ -24,27 +24,29 @@ const RACK_COLORS = {
   'the-romantic': '#c4a47c', 'the-king': '#e0938a', 'the-cool': '#c47a32', 'the-muse': '#272628',
   'the-lucky': '#2a292b', 'the-undercover-negro': '#2b2b2d', 'the-outlaw': '#2b2b2d',
   'the-undercover-oliva': '#5c5b3c', 'the-outlaw-oliva': '#5f5a3e', 'the-wanderer': '#5e5b3e',
+  'the-undercover': '#c4a47c', 'the-back': '#2a292b',
 };
 const SAT = 1.0;                    // ajuste de saturación global (1 = tal cual)
 
 const embCache = new Map();
-function embTexture(motif) {
-  if (!embCache.has(motif)) {
-    const t = new THREE.TextureLoader().load(`/img/emb/${motif}.webp`, (tx) => {
+// src: textura del bordado real de cada jockey (/img/emb3d, la misma del visor de la ficha)
+function embTexture(src, srgb = true) {
+  if (!embCache.has(src)) {
+    const t = new THREE.TextureLoader().load(src, (tx) => {
       const ia = tx.image.width / tx.image.height; const f = ia / PATCH_ASPECT;   // fracción del ancho que ocupa el bordado
       tx.repeat.set(1 / f, 1); tx.offset.set(-(1 - f) / (2 * f), 0); tx.needsUpdate = true;
     });
-    t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 4;
+    t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.flipY = false; t.anisotropy = 4;
     t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
-    embCache.set(motif, t);
+    embCache.set(src, t);
   }
-  return embCache.get(motif);
+  return embCache.get(src);
 }
 
 // Materiales por producto: gamuza y pespunte teñidos con el color real; parche con su bordado.
 function dressCap(cap, design, slug) {
   const own = [];
-  const col = new THREE.Color(RACK_COLORS[slug] || design.color);
+  const col = new THREE.Color(RACK_COLORS[slug] || design.color || '#2a292b');   // color null = gamuza negra
   const hsl = {}; col.getHSL(hsl); col.setHSL(hsl.h, Math.min(1, hsl.s * SAT), hsl.l);
   const thread = col.clone().multiplyScalar(1.7).addScalar(0.015);
   const memo = new Map();
@@ -60,7 +62,8 @@ function dressCap(cap, design, slug) {
       } else if (name.startsWith('Pespunte')) {
         m = src.clone(); m.color = thread.clone();
       } else if (name === 'Parche') {
-        m = new THREE.MeshStandardMaterial({ map: embTexture(design.motif), alphaTest: 0.5, roughness: 0.72, side: THREE.FrontSide });
+        const e = design.emb || {};
+        m = new THREE.MeshStandardMaterial({ map: embTexture(e.src), normalMap: e.normal ? embTexture(e.normal, false) : null, color: new THREE.Color(0.85, 0.85, 0.85), alphaTest: 0.55, roughness: 0.72, side: THREE.FrontSide });
         m.polygonOffset = true; m.polygonOffsetFactor = -2;
       }
       if (m !== src) own.push(m);

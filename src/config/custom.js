@@ -6,7 +6,7 @@ export const SHAPES = [
 ];
 export const ANIMALS = [
   { id: 'conejo', label: 'Conejo', desc: 'El clásico Moon Safari' },
-  { id: 'lobo', label: 'Lobo', desc: 'Aúlla a la luna' },
+  { id: 'lobo', label: 'Lobo', desc: 'Aúlla a la luna', soon: true },   // aún no existe: quitar `soon` cuando lancen los lobos
   { id: 'pantera', label: 'Pantera', desc: 'Sigilo y elegancia' },
   { id: 'ciervo', label: 'Ciervo', desc: 'Nobleza' },
   { id: 'gorila', label: 'Gorila', desc: 'Fuerza tranquila' },
@@ -15,6 +15,9 @@ export const ANIMALS = [
   { id: 'zorro', label: 'Zorro', desc: 'Astucia' },
   { id: 'serpiente', label: 'Serpiente', desc: 'Misterio' },
 ];
+// Animales que el cliente puede elegir hoy (los marcados `soon` quedan ocultos)
+export const ANIMALS_ACTIVE = ANIMALS.filter((a) => !a.soon);
+
 export const COLORS = [
   { id: 'negro', label: 'Negro', hex: '#2b2c2e' },
   { id: 'beige', label: 'Beige arena', hex: '#b8a88d' },
@@ -58,3 +61,8 @@ export function describe(d) {
   return `${opt.color(d).label}${d.visor !== 'igual' ? ` con visera ${opt.visor(d).label.toLowerCase()}` : ''} · ${embLabel(d)} · Hilo ${opt.thread(d).label.toLowerCase()}${d.initials ? ` · Iniciales "${d.initials}"` : ''}`;
 }
 export const designKey = (d) => `custom-${d.animal || 'conejo'}-${d.color}-${d.visor}-${d.motif}-${d.thread}-${d.initials || '_'}`;
+
+// Colecciones del menú "The Collections". Para sumar una nueva (p. ej. Wolves), agrega una línea aquí.
+export const COLLECTIONS = [
+  { id: 'rabbits', label: 'Rabbits', to: '/tienda' },
+];

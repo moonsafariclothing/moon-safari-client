@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useShop } from '../context/ShopContext.jsx';
@@ -48,6 +48,16 @@ export default function Product() {
     api(`/products/${slug}`).then((d) => { setP(d); document.title = `${d.name} · ${d.color} | Moon Safari`; }).catch((e) => setErr(e.message));
   }, [slug]);
 
+  // (va antes de los return tempranos: los hooks deben ejecutarse siempre en el mismo orden)
+  // Botón de compra flotante (abajo a la derecha) cuando el botón principal sale de la pantalla
+  const mainBuy = useRef(null);
+  const [floatBuy, setFloatBuy] = useState(false);
+  useEffect(() => {
+    const el = mainBuy.current; if (!el || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(([e]) => setFloatBuy(!e.isIntersecting && e.boundingClientRect.top < 0), { threshold: 0 });
+    io.observe(el); return () => io.disconnect();
+  }, [p?.slug]);
+
   if (err) return <div className="prose"><h1>{t('product.notFound')}</h1><Link className="btn btn-dark" to="/tienda">{t('product.viewCollection')}</Link></div>;
   if (!p) return <div className="wrap" style={{ padding: '80px 0' }}><p className="muted">{t('product.loading')}</p></div>;
 
@@ -90,6 +100,17 @@ export default function Product() {
           <span className="eyebrow">{eyebrow}</span>
           <h1 className="h1">{p.name}</h1>
           <p className="tagline">{translateTagline(p.tagline, i18n.language)}</p>
+          {(() => {
+            const ch = characterFor(p);
+            const story = i18n.language?.startsWith('en') && ch ? ch.en.body : p.story;
+            return (
+              <div className="product-story">
+                {ch && <span className="product-story-num">{String(ch.n).padStart(2, '0')} · {ch.name}</span>}
+                <p>{story}</p>
+                {ch && <p className="product-story-motto">{ch.motto}</p>}
+              </div>
+            );
+          })()}
           <div className="buy-price">{clp(p.price)}{p.compareAt > p.price && <s>{clp(p.compareAt)}</s>}</div>
           {promo?.enabled && <div className="promo-pill" style={{ marginTop: 12 }}>{promo.label}</div>}
 
@@ -114,7 +135,7 @@ export default function Product() {
                 <span>{qty}</span>
                 <button onClick={() => setQty((q) => Math.min(p.lowStock || 20, q + 1))} aria-label={t('product.qtyPlus')}>+</button>
               </div>
-              <button className="btn btn-dark btn-lg" onClick={buy} disabled={p.soldOut}>{p.soldOut ? t('product.soldOut') : t('product.addToBag')}</button>
+              <button ref={mainBuy} className="btn btn-dark btn-lg" onClick={buy} disabled={p.soldOut}>{p.soldOut ? t('product.soldOut') : t('product.addToBag')}</button>
             </div>
             <ul className="perks">
               <li><Truck /><span><b>{t('product.shippingPerkBold')}</b> {free ? t('product.shippingFree', { price: clp(free) }) : ''}{t('product.shippingPerkCity')}</span></li>
@@ -124,17 +145,6 @@ export default function Product() {
             </ul>
           </div>
 
-          {(() => {
-            const ch = characterFor(p);
-            const story = i18n.language?.startsWith('en') && ch ? ch.en.body : p.story;
-            return (
-              <div className="product-story">
-                {ch && <span className="product-story-num">{String(ch.n).padStart(2, '0')} · {ch.name}</span>}
-                <p>{story}</p>
-                {ch && <p className="product-story-motto">{ch.motto}</p>}
-              </div>
-            );
-          })()}
           <details className="acc" open><summary>{t('product.detailsAccordion')}</summary><ul>{[1,2,3,4,5].map((n) => <li key={n}>{t(`product.detail${n}`)}</li>)}</ul></details>
           <details className="acc"><summary>{t('product.shippingAccordion')}</summary><ul><li>{t('product.shipping1')}</li><li>{t('product.shipping2')}</li><li>{t('product.shipping3')}</li></ul></details>
           <details className="acc"><summary>{t('product.careAccordion')}</summary><ul><li>{t('product.care1')}</li><li>{t('product.care2')}</li><li>{t('product.care3')}</li></ul></details>
@@ -156,7 +166,7 @@ export default function Product() {
 
       {zoom && <Zoomer images={zoomImgs} start={zoom.start} focus={zoom.focus} focusIndex={zoom.focusIndex} initialZoom={zoom.initialZoom} title={p.name} onClose={() => setZoom(null)} />}
 
-      <div className="sticky-buy">
+      <div className={`sticky-buy ${floatBuy ? 'on' : ''}`}>
         <div><b>{p.name}</b><div className="small">{clp(p.price)}</div></div>
         <button className="btn btn-dark" onClick={buy} disabled={p.soldOut}>{p.soldOut ? t('product.soldOut') : t('product.addToBag')}</button>
       </div>
