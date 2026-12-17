@@ -222,6 +222,25 @@ function CookieBanner() {
   );
 }
 
+function FloatingCart() {
+  const { count, setDrawer, bump } = useShop();
+  const { t } = useTranslation();
+  const nav = useNavigate();
+  if (count === 0) {
+    return (
+      <button className="float-cart float-cart-empty" onClick={() => nav('/tienda')} aria-label={t('nav.collections')}>
+        <Bag />
+      </button>
+    );
+  }
+  return (
+    <button className="float-cart" onClick={() => setDrawer(true)} aria-label={t('nav.bagLabel', { count })}>
+      <Bag />
+      <span key={bump} className="float-cart-badge pop">{count}</span>
+    </button>
+  );
+}
+
 export default function Layout() {
   const { config, toast } = useShop();
   const { t } = useTranslation();
@@ -236,6 +255,7 @@ export default function Layout() {
       <main id="contenido"><Outlet /></main>
       <Footer />
       <CartDrawer />
+      <FloatingCart />
       {wa && <a className="wa" href={`https://wa.me/${wa}?text=${encodeURIComponent(t('wa'))}`} target="_blank" rel="noreferrer" aria-label="WhatsApp"><WhatsApp /></a>}
       <DesignAgent />
       <CookieBanner />

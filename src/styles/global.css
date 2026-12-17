@@ -236,6 +236,16 @@ details.acc summary::-webkit-details-marker { display: none; }
 details.acc ul { margin: 12px 0 0; padding-left: 18px; color: var(--ink-2); }
 .sticky-buy { display: none; }
 
+/* Carrito flotante (esquina inferior izquierda) */
+.float-cart { position: fixed; left: 24px; bottom: 24px; z-index: 60; width: 52px; height: 52px; border-radius: 50%; background: #1d1d1f; color: #fff; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(0,0,0,.28); transition: transform .2s, box-shadow .2s; }
+.float-cart:hover { transform: scale(1.08); box-shadow: 0 12px 32px rgba(0,0,0,.35); }
+.float-cart svg { width: 22px; height: 22px; }
+.float-cart-badge { position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; border-radius: 10px; background: #fff; color: #1d1d1f; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; padding: 0 4px; border: 2px solid #1d1d1f; }
+.float-cart-empty { background: rgba(29,29,31,.55); backdrop-filter: blur(12px); }
+.float-cart-empty:hover { background: #1d1d1f; }
+/* En móvil con sticky-buy activo, sube el carrito flotante para no tapar la barra */
+.has-sticky .float-cart { bottom: 80px; }
+
 /* Bolsa lateral */
 .scrim { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 80; animation: fade .25s; backdrop-filter: blur(2px); }
 .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 100%); background: #fff; z-index: 81; display: flex; flex-direction: column; animation: slideIn .35s var(--ease); box-shadow: -20px 0 60px rgba(0,0,0,.18); }
